@@ -7,7 +7,11 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../core/widgets/card_rarity_icon.dart';
 import '../../../core/widgets/diagonal_grayscale_split.dart';
+import '../../../core/widgets/diagonal_half.dart';
+import '../../../domain/entities/card_display_style.dart';
 import '../../../domain/entities/pokemon_card.dart';
+import '../../../domain/entities/secondary_card_style.dart';
+import '../../../domain/entities/unowned_card_style.dart';
 
 /// Une tuile de la grille de cartes : illustration centrée, nom,
 /// numéro et rareté, et un badge de possession.
@@ -18,10 +22,16 @@ import '../../../domain/entities/pokemon_card.dart';
 ///
 /// L'illustration reflète la possession d'un coup d'œil, même sans
 /// regarder le badge :
-/// - possédée par le compte principal : en couleur ;
-/// - possédée seulement par un compte secondaire : coupée en deux en
-///   diagonale, moitié haute grisée ;
-/// - possédée par personne : entièrement grisée.
+/// - possédée par le compte principal : toujours en couleur ;
+/// - possédée seulement par un compte secondaire : selon
+///   [CardDisplayStyle.secondaryOnly], coupée en deux en diagonale
+///   (moitié haute ou basse en couleur, l'autre grisée) ou entièrement
+///   grisée ;
+/// - possédée par personne : selon [CardDisplayStyle.unowned],
+///   entièrement grisée ou remplacée par son numéro.
+///
+/// Les deux réglages viennent de [displayStyle] (choisis dans les
+/// paramètres, voir `CardDisplayStyleCubit`).
 ///
 /// En mode [compact] (grille à 5 colonnes, voir `CardGridDensity`),
 /// seuls l'illustration et le badge (réduit) restent : le texte ne
@@ -37,6 +47,7 @@ class CardGridItem extends StatelessWidget {
     required this.ownedBySecondary,
     required this.onTap,
     required this.onDoubleTap,
+    this.displayStyle = CardDisplayStyle.defaults,
     this.compact = false,
     super.key,
   });
@@ -46,6 +57,10 @@ class CardGridItem extends StatelessWidget {
   final bool ownedBySecondary;
   final VoidCallback onTap;
   final VoidCallback onDoubleTap;
+
+  /// Rendu des cartes non possédées et des cartes « secondaire
+  /// seulement ».
+  final CardDisplayStyle displayStyle;
 
   /// Vrai pour la grille dense : texte masqué, badge réduit.
   final bool compact;
@@ -75,6 +90,7 @@ class CardGridItem extends StatelessWidget {
                     imageUrl: card.imageUrl,
                     owned: owned,
                     secondaryOnly: ownedBySecondary && !ownedByPrimary,
+                    displayStyle: displayStyle,
                     number: _paddedNumber,
                     compact: compact,
                   ),
@@ -136,6 +152,10 @@ class CardGridItem extends StatelessWidget {
 /// générique identique pour toutes les cartes. Le fond est plus
 /// marqué quand la carte est possédée.
 ///
+/// Quand [displayStyle] demande le numéro pour les cartes non
+/// possédées, une carte que personne n'a ne charge pas son image du
+/// tout : elle affiche directement [_NumberFallback], sans log.
+///
 /// L'image passe par [CardImageProvider], la même source que le
 /// préchargement du détail d'un set (`CardImagesPreloader`) : une
 /// carte préchargée s'affiche donc tout de suite, sans rond de
@@ -157,6 +177,7 @@ class _CardArt extends StatelessWidget {
     required this.imageUrl,
     required this.owned,
     required this.secondaryOnly,
+    required this.displayStyle,
     required this.number,
     required this.compact,
   });
@@ -168,28 +189,48 @@ class _CardArt extends StatelessWidget {
   /// compte principal.
   final bool secondaryOnly;
 
+  final CardDisplayStyle displayStyle;
+
   final String number;
   final bool compact;
 
+  /// Vrai si la carte n'est à personne et que le réglage demande son
+  /// numéro à la place de l'illustration.
+  bool get _showsNumberInsteadOfArt =>
+      !owned && displayStyle.unowned == UnownedCardStyle.number;
+
   /// Grisage de l'illustration selon la possession : rien pour une
-  /// carte du compte principal, la moitié haute pour une carte
-  /// possédée seulement par un secondaire, tout pour une carte
-  /// possédée par personne.
+  /// carte du compte principal, tout pour une carte possédée par
+  /// personne (le cas du numéro est traité avant, dans [build]), et
+  /// selon [CardDisplayStyle.secondaryOnly] pour une carte possédée
+  /// seulement par un secondaire.
   Widget _applyOwnershipFilter(Widget image) {
-    if (!owned) {
-      return ColorFiltered(
-        colorFilter: AppColorFilters.grayscale,
-        child: image,
-      );
+    if (!owned) return _grayscale(image);
+    if (!secondaryOnly) return image;
+    switch (displayStyle.secondaryOnly) {
+      case SecondaryCardStyle.bottomColored:
+        return DiagonalGrayscaleSplit(child: image);
+      case SecondaryCardStyle.topColored:
+        return DiagonalGrayscaleSplit(
+          grayscaleHalf: DiagonalHalf.lower,
+          child: image,
+        );
+      case SecondaryCardStyle.grayscale:
+        return _grayscale(image);
     }
-    if (secondaryOnly) return DiagonalGrayscaleSplit(child: image);
-    return image;
+  }
+
+  static Widget _grayscale(Widget image) {
+    return ColorFiltered(
+      colorFilter: AppColorFilters.grayscale,
+      child: image,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final url = imageUrl;
-    if (url == null) {
+    if (url == null || _showsNumberInsteadOfArt) {
       return _NumberFallback(owned: owned, number: number);
     }
     AppLogger.log('INFO', 'Carte #$number : $url');

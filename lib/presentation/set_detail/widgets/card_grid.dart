@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../domain/entities/pokemon_card.dart';
+import '../../card_display/bloc/card_display_style_cubit.dart';
 import 'card_grid_density.dart';
 import 'card_grid_item.dart';
 
@@ -10,6 +12,12 @@ import 'card_grid_item.dart';
 /// sur l'orchestration des états du Bloc plutôt que sur la mise en
 /// page. [density] fixe le nombre de colonnes et le niveau de détail
 /// des tuiles (voir [CardGridDensity]).
+///
+/// Le rendu des cartes non possédées et « secondaire seulement » vient
+/// de [CardDisplayStyleCubit], fourni à la racine : un changement fait
+/// dans les paramètres redessine la grille tout de suite. Lu ici une
+/// seule fois pour toute la grille, et transmis à chaque
+/// [CardGridItem], qui reste un composant purement visuel.
 class CardGrid extends StatelessWidget {
   const CardGrid({
     required this.cards,
@@ -37,6 +45,7 @@ class CardGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final displayStyle = context.watch<CardDisplayStyleCubit>().state;
     return GridView.builder(
       padding: const EdgeInsets.all(12),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -52,6 +61,7 @@ class CardGrid extends StatelessWidget {
           card: card,
           ownedByPrimary: primaryOwnedCardIds.contains(card.id),
           ownedBySecondary: secondaryOwnedCardIds.contains(card.id),
+          displayStyle: displayStyle,
           compact: density.isCompact,
           onTap: () => onTap(card.id),
           onDoubleTap: () => onDoubleTap(card.id),
