@@ -9,8 +9,11 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Faux dépôt de préférences, en mémoire. [failing] fait échouer
-/// toutes les lectures et écritures de langue.
-class _FakePreferencesRepository implements UserPreferencesRepository {
+/// toutes les lectures et écritures de langue. Étend [Fake] : les
+/// réglages sans rapport avec la langue (style des cartes...) n'ont pas
+/// besoin d'être réimplémentés ici.
+class _FakePreferencesRepository extends Fake
+    implements UserPreferencesRepository {
   _FakePreferencesRepository({this.stored, this.failing = false});
 
   AppLanguage? stored;

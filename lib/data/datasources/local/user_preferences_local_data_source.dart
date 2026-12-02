@@ -23,6 +23,18 @@ abstract class UserPreferencesLocalDataSource {
 
   Future<void> saveAppLanguage(String value);
 
+  /// Nom du rendu des cartes non possédées, ou `null` s'il n'a jamais
+  /// été enregistré.
+  Future<String?> getUnownedCardStyle();
+
+  Future<void> saveUnownedCardStyle(String value);
+
+  /// Nom du rendu des cartes possédées seulement par un compte
+  /// secondaire, ou `null` s'il n'a jamais été enregistré.
+  Future<String?> getSecondaryCardStyle();
+
+  Future<void> saveSecondaryCardStyle(String value);
+
   /// Dates des synchronisations cloud de [userId], au format ISO 8601,
   /// ou `null` si aucune n'a jamais été enregistrée.
   Future<List<String>?> getSyncHistory(String userId);
@@ -42,6 +54,11 @@ class UserPreferencesLocalDataSourceImpl
 
   /// Clé de la langue d'affichage. Même règle : ne jamais la renommer.
   static const String _appLanguageKey = 'app_language';
+
+  /// Clés des deux réglages d'affichage des cartes. Même règle : ne
+  /// jamais les renommer.
+  static const String _unownedCardStyleKey = 'unowned_card_style';
+  static const String _secondaryCardStyleKey = 'secondary_card_style';
 
   /// Préfixe de la clé de l'historique des synchronisations, suivi de
   /// l'identifiant du compte applicatif : chaque compte connecté sur
@@ -83,6 +100,50 @@ class UserPreferencesLocalDataSourceImpl
       await _preferences.setString(_appLanguageKey, value);
     } on Exception catch (e) {
       throw CacheException("Échec de l'enregistrement de la langue : $e");
+    }
+  }
+
+  @override
+  Future<String?> getUnownedCardStyle() async {
+    try {
+      return await _preferences.getString(_unownedCardStyleKey);
+    } on Exception catch (e) {
+      throw CacheException(
+        'Échec de la lecture du style des cartes non possédées : $e',
+      );
+    }
+  }
+
+  @override
+  Future<void> saveUnownedCardStyle(String value) async {
+    try {
+      await _preferences.setString(_unownedCardStyleKey, value);
+    } on Exception catch (e) {
+      throw CacheException(
+        "Échec de l'enregistrement du style des cartes non possédées : $e",
+      );
+    }
+  }
+
+  @override
+  Future<String?> getSecondaryCardStyle() async {
+    try {
+      return await _preferences.getString(_secondaryCardStyleKey);
+    } on Exception catch (e) {
+      throw CacheException(
+        'Échec de la lecture du style des cartes secondaires : $e',
+      );
+    }
+  }
+
+  @override
+  Future<void> saveSecondaryCardStyle(String value) async {
+    try {
+      await _preferences.setString(_secondaryCardStyleKey, value);
+    } on Exception catch (e) {
+      throw CacheException(
+        "Échec de l'enregistrement du style des cartes secondaires : $e",
+      );
     }
   }
 
