@@ -29,6 +29,17 @@ abstract class AppConstants {
   static const String pocketCardsImageBaseUrl =
       'https://pocketcards.net/images/cards';
 
+  /// Carte d'exemple de l'aperçu des styles d'affichage, dans les
+  /// paramètres (voir `CardStylePreview`) : Milotic ex, B3b n° 86.
+  /// URL écrite en dur plutôt que reconstruite depuis le référentiel :
+  /// l'aperçu s'affiche même avant la première synchronisation.
+  static const String cardStylePreviewImageUrl =
+      '$pocketCardsImageBaseUrl/milotic-ex-b3b-086.webp';
+
+  /// Numéro de la carte d'exemple, affiché par l'aperçu du style
+  /// « Numéro ».
+  static const String cardStylePreviewNumber = '086';
+
   /// Logos de set, même source.
   static const String pocketCardsSetImageBaseUrl =
       'https://pocketcards.net/images/sets';

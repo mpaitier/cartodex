@@ -6,10 +6,12 @@ import '../../../l10n/l10n.dart';
 import '../../card_display/bloc/card_display_style_cubit.dart';
 import '../../card_display/widgets/card_style_option.dart';
 import '../../card_display/widgets/card_style_picker_dialog.dart';
+import '../../card_display/widgets/card_style_preview.dart';
 import '../../card_display/widgets/secondary_card_style_label.dart';
 
 /// Ligne « Cartes sur un compte secondaire » : affiche le rendu actif
-/// et ouvre [CardStylePickerDialog]. Le choix « carte grisée » n'est
+/// avec sa miniature ([CardStylePreview]), et ouvre
+/// [CardStylePickerDialog], où chaque choix a aussi son aperçu. Le choix « carte grisée » n'est
 /// proposé que si les cartes non débloquées affichent leur numéro
 /// (voir `CardDisplayStyle.allows`) : sinon il reste visible, grisé,
 /// avec une explication.
@@ -26,6 +28,7 @@ class SecondaryCardStyleTile extends StatelessWidget {
       leading: const Icon(Icons.arrow_upward),
       title: Text(l10n.secondaryCardStyleTitle),
       subtitle: Text(current.label(l10n)),
+      trailing: CardStylePreview.secondary(current, width: 32),
       onTap: () => _pickStyle(context),
     );
   }
@@ -45,6 +48,7 @@ class SecondaryCardStyleTile extends StatelessWidget {
           CardStyleOption(
             value: value,
             label: value.label(l10n),
+            preview: CardStylePreview.secondary(value),
             enabled: displayStyle.allows(value),
             unavailableHint: l10n.secondaryCardStyleGrayscaleUnavailable,
           ),

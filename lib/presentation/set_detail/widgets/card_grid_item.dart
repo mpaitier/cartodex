@@ -2,16 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../../core/constants/card_rarities.dart';
 import '../../../core/images/card_image_provider.dart';
-import '../../../core/theme/app_color_filters.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../core/widgets/card_rarity_icon.dart';
-import '../../../core/widgets/diagonal_grayscale_split.dart';
-import '../../../core/widgets/diagonal_half.dart';
 import '../../../domain/entities/card_display_style.dart';
 import '../../../domain/entities/pokemon_card.dart';
-import '../../../domain/entities/secondary_card_style.dart';
 import '../../../domain/entities/unowned_card_style.dart';
+import '../../card_display/widgets/card_number_placeholder.dart';
+import '../../card_display/widgets/card_ownership_filter.dart';
 
 /// Une tuile de la grille de cartes : illustration centrée, nom,
 /// numéro et rareté, et un badge de possession.
@@ -68,7 +66,7 @@ class CardGridItem extends StatelessWidget {
   /// Numéro sur 3 chiffres (ex: "007"), quelle que soit la largeur
   /// du numéro brut renvoyé par la source. Affiché à la fois dans
   /// le texte sous l'illustration, et en grand à la place de
-  /// celle-ci quand elle ne charge pas (voir [_NumberFallback]).
+  /// celle-ci quand elle ne charge pas (voir [CardNumberPlaceholder]).
   String get _paddedNumber => card.localId.padLeft(3, '0');
 
   @override
@@ -148,13 +146,13 @@ class CardGridItem extends StatelessWidget {
 /// `CardModel.fromJson` et `PocketCardsImageSlug`), sans certitude
 /// absolue sur son exactitude pour chaque carte : si le chargement
 /// échoue, ou tant qu'aucune URL n'est disponible, retombe sur le
-/// numéro de la carte affiché en grand plutôt qu'une icône
-/// générique identique pour toutes les cartes. Le fond est plus
-/// marqué quand la carte est possédée.
+/// numéro de la carte affiché en grand ([CardNumberPlaceholder])
+/// plutôt qu'une icône générique identique pour toutes les cartes.
+/// Le fond est plus marqué quand la carte est possédée.
 ///
 /// Quand [displayStyle] demande le numéro pour les cartes non
 /// possédées, une carte que personne n'a ne charge pas son image du
-/// tout : elle affiche directement [_NumberFallback], sans log.
+/// tout : elle affiche directement [CardNumberPlaceholder], sans log.
 ///
 /// L'image passe par [CardImageProvider], la même source que le
 /// préchargement du détail d'un set (`CardImagesPreloader`) : une
@@ -163,9 +161,10 @@ class CardGridItem extends StatelessWidget {
 /// chargement occupe la tuile.
 ///
 /// Le grisage est appliqué dans `frameBuilder`, une fois l'image
-/// obtenue (voir [_applyOwnershipFilter]) : le chargement, le
-/// placeholder et les logs ne sont faits qu'une seule fois, même
-/// quand [DiagonalGrayscaleSplit] dessine l'image deux fois.
+/// obtenue (voir [CardOwnershipFilter], partagé avec l'aperçu des
+/// paramètres) : le chargement, le placeholder et les logs ne sont
+/// faits qu'une seule fois, même quand l'image est dessinée deux fois
+/// pour un découpage en diagonale.
 ///
 /// Chaque URL tentée est loguée (voir [AppLogger]) : en INFO au
 /// moment de la construction, en ERROR si l'image échoue à se
@@ -199,39 +198,11 @@ class _CardArt extends StatelessWidget {
   bool get _showsNumberInsteadOfArt =>
       !owned && displayStyle.unowned == UnownedCardStyle.number;
 
-  /// Grisage de l'illustration selon la possession : rien pour une
-  /// carte du compte principal, tout pour une carte possédée par
-  /// personne (le cas du numéro est traité avant, dans [build]), et
-  /// selon [CardDisplayStyle.secondaryOnly] pour une carte possédée
-  /// seulement par un secondaire.
-  Widget _applyOwnershipFilter(Widget image) {
-    if (!owned) return _grayscale(image);
-    if (!secondaryOnly) return image;
-    switch (displayStyle.secondaryOnly) {
-      case SecondaryCardStyle.bottomColored:
-        return DiagonalGrayscaleSplit(child: image);
-      case SecondaryCardStyle.topColored:
-        return DiagonalGrayscaleSplit(
-          grayscaleHalf: DiagonalHalf.lower,
-          child: image,
-        );
-      case SecondaryCardStyle.grayscale:
-        return _grayscale(image);
-    }
-  }
-
-  static Widget _grayscale(Widget image) {
-    return ColorFiltered(
-      colorFilter: AppColorFilters.grayscale,
-      child: image,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final url = imageUrl;
     if (url == null || _showsNumberInsteadOfArt) {
-      return _NumberFallback(owned: owned, number: number);
+      return CardNumberPlaceholder(owned: owned, number: number);
     }
     AppLogger.log('INFO', 'Carte #$number : $url');
     return ColoredBox(
@@ -249,7 +220,12 @@ class _CardArt extends StatelessWidget {
             if (frame == null && !wasSynchronouslyLoaded) {
               return const _LoadingPlaceholder();
             }
-            return _applyOwnershipFilter(child);
+            return CardOwnershipFilter(
+              owned: owned,
+              secondaryOnly: secondaryOnly,
+              secondaryStyle: displayStyle.secondaryOnly,
+              child: child,
+            );
           },
           errorBuilder: (context, error, stackTrace) {
             // L'URL et l'erreur exacte permettent de tester le lien
@@ -259,7 +235,7 @@ class _CardArt extends StatelessWidget {
               'ERROR',
               'Carte #$number introuvable : $url ($error)',
             );
-            return _NumberFallback(owned: owned, number: number);
+            return CardNumberPlaceholder(owned: owned, number: number);
           },
         ),
       ),
@@ -279,28 +255,6 @@ class _LoadingPlaceholder extends StatelessWidget {
         width: 20,
         height: 20,
         child: CircularProgressIndicator(strokeWidth: 2),
-      ),
-    );
-  }
-}
-
-class _NumberFallback extends StatelessWidget {
-  const _NumberFallback({required this.owned, required this.number});
-
-  final bool owned;
-  final String number;
-
-  @override
-  Widget build(BuildContext context) {
-    return ColoredBox(
-      color: owned ? Colors.black12 : Colors.black.withValues(alpha: 0.04),
-      child: Center(
-        child: Text(
-          number,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: owned ? null : Theme.of(context).disabledColor,
-              ),
-        ),
       ),
     );
   }

@@ -6,10 +6,12 @@ import '../../../l10n/l10n.dart';
 import '../../card_display/bloc/card_display_style_cubit.dart';
 import '../../card_display/widgets/card_style_option.dart';
 import '../../card_display/widgets/card_style_picker_dialog.dart';
+import '../../card_display/widgets/card_style_preview.dart';
 import '../../card_display/widgets/unowned_card_style_label.dart';
 
 /// Ligne « Cartes non débloquées » : affiche le rendu actif (carte
-/// grisée ou numéro) et ouvre [CardStylePickerDialog]. Passe par
+/// grisée ou numéro) avec sa miniature ([CardStylePreview]), et ouvre
+/// [CardStylePickerDialog], où chaque choix a aussi son aperçu. Passe par
 /// [CardDisplayStyleCubit], fourni à la racine : le changement
 /// s'applique tout de suite à toutes les grilles et il est mémorisé.
 class UnownedCardStyleTile extends StatelessWidget {
@@ -25,6 +27,7 @@ class UnownedCardStyleTile extends StatelessWidget {
       leading: const Icon(Icons.lock_outline),
       title: Text(l10n.unownedCardStyleTitle),
       subtitle: Text(current.label(l10n)),
+      trailing: CardStylePreview.unowned(current, width: 32),
       onTap: () => _pickStyle(context),
     );
   }
@@ -40,7 +43,11 @@ class UnownedCardStyleTile extends StatelessWidget {
       current: cubit.state.unowned,
       options: [
         for (final value in UnownedCardStyle.values)
-          CardStyleOption(value: value, label: value.label(l10n)),
+          CardStyleOption(
+            value: value,
+            label: value.label(l10n),
+            preview: CardStylePreview.unowned(value),
+          ),
       ],
     );
     if (style != null) await cubit.selectUnowned(style);

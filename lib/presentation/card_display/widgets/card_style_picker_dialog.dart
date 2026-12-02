@@ -5,8 +5,9 @@ import 'card_style_option.dart';
 /// Popup de choix d'un style d'affichage des cartes, commune aux deux
 /// réglages (cartes non possédées, cartes « secondaire seulement »).
 ///
-/// Le choix actif est coché ; un choix indisponible est grisé, ne
-/// répond pas au tap et affiche son explication. Renvoie la valeur
+/// Chaque choix peut montrer un aperçu devant son libellé. Le choix
+/// actif est coché ; un choix indisponible est estompé (aperçu
+/// compris), ne répond pas au tap et affiche son explication. Renvoie la valeur
 /// choisie, `null` si la popup est fermée sans choix.
 class CardStylePickerDialog<T> extends StatelessWidget {
   const CardStylePickerDialog({
@@ -56,7 +57,7 @@ class CardStylePickerDialog<T> extends StatelessWidget {
   }
 }
 
-/// Ligne d'un choix : libellé, coche si actif, explication si
+/// Ligne d'un choix : aperçu, libellé, coche si actif, explication si
 /// indisponible.
 class _OptionRow<T> extends StatelessWidget {
   const _OptionRow({required this.option, required this.selected});
@@ -69,8 +70,17 @@ class _OptionRow<T> extends StatelessWidget {
     final theme = Theme.of(context);
     final disabledColor = option.enabled ? null : theme.disabledColor;
     final hint = option.unavailableHint;
+    final preview = option.preview;
     return Row(
       children: [
+        if (preview != null)
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Opacity(
+              opacity: option.enabled ? 1 : 0.4,
+              child: preview,
+            ),
+          ),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
