@@ -187,5 +187,7 @@
   "packPointCostDialogFiltered": "Limited to the active filters.",
   "packPointCostLine": "{price} pts × {count} =",
   "packPointCostAmount": "{points} pts",
-  "packPointCostTotal": "Total"
+  "packPointCostTotal": "Total",
+  "packPointCostSettingTitle": "Pack point cost",
+  "packPointCostSettingSubtitle": "Banner under a set's title"
 }

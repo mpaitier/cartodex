@@ -8,6 +8,7 @@ import '../../../core/widgets/app_loading_indicator.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../domain/entities/card_set.dart';
 import '../../../l10n/l10n.dart';
+import '../../pack_point_cost/bloc/pack_point_cost_visibility_cubit.dart';
 import '../../rarity_scope/bloc/rarity_scope_card_group.dart';
 import '../../rarity_scope/bloc/rarity_scope_cubit.dart';
 import '../bloc/set_detail_bloc.dart';
@@ -49,7 +50,8 @@ import '../widgets/set_progress_summary.dart';
 /// Sous la barre du haut, un bandeau ([PackPointCostBanner]) donne le
 /// coût en points de booster des cartes manquantes du volet affiché,
 /// sauf pour les sets promo, absents de la boutique. Un tap dessus
-/// ouvre le détail par rareté ([PackPointCostDialog]).
+/// ouvre le détail par rareté ([PackPointCostDialog]). Il se masque
+/// depuis les paramètres ([PackPointCostVisibilityCubit]).
 ///
 /// Toutes les illustrations du set sont préchargées dès l'ouverture,
 /// par vagues ([CardImagesPreloader]), en commençant par celles du
@@ -216,7 +218,7 @@ class _SetDetailViewState extends State<_SetDetailView> {
                   accountName: ownerName,
                   extrasOnly: _bannerShowsExtras(state),
                 ),
-              if (_showsPackPointCost(state))
+              if (_showsPackPointCost(context, state))
                 PackPointCostBanner(
                   cost: state.missingPackPointCostForGroup(_activeGroup),
                   isFiltered: state.hasContentFilters,
@@ -241,12 +243,18 @@ class _SetDetailViewState extends State<_SetDetailView> {
     return scope == OwnerCardsScope.extras;
   }
 
-  /// Vrai quand le bandeau de coût en points de booster a un sens :
-  /// cartes chargées, et set vendu dans la boutique (les promos n'y
-  /// sont pas). Le bandeau se masque aussi de lui-même quand il ne
-  /// manque plus rien.
-  bool _showsPackPointCost(SetDetailState state) =>
-      state.status == SetDetailStatus.loaded && !widget.set.isPromo;
+  /// Vrai quand le bandeau de coût en points de booster doit être
+  /// affiché : réglage activé dans les paramètres
+  /// ([PackPointCostVisibilityCubit], suivi pour que le toggle
+  /// s'applique tout de suite), cartes chargées, et set vendu dans la
+  /// boutique (les promos n'y sont pas). Le bandeau se masque aussi de
+  /// lui-même quand il ne manque plus rien.
+  bool _showsPackPointCost(BuildContext context, SetDetailState state) {
+    final enabled = context.watch<PackPointCostVisibilityCubit>().state;
+    return enabled &&
+        state.status == SetDetailStatus.loaded &&
+        !widget.set.isPromo;
+  }
 
   /// `null` tant que les cartes ne sont pas chargées, pour laisser
   /// `AppScaffold` retomber sur le simple nom du set le temps du

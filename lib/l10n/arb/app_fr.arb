@@ -936,5 +936,13 @@
   "packPointCostTotal": "Total",
   "@packPointCostTotal": {
     "description": "Libellé de la ligne de total du détail du coût."
+  },
+  "packPointCostSettingTitle": "Coût en points de booster",
+  "@packPointCostSettingTitle": {
+    "description": "Réglage qui affiche ou masque le bandeau de coût en points de booster (paramètres)."
+  },
+  "packPointCostSettingSubtitle": "Bandeau sous le titre d'un set",
+  "@packPointCostSettingSubtitle": {
+    "description": "Précision sous le réglage du bandeau de coût en points de booster."
   }
 }

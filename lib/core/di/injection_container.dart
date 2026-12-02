@@ -34,11 +34,13 @@ import '../../domain/usecases/get_collection_stats.dart';
 import '../../domain/usecases/get_owned_cards_id.dart';
 import '../../domain/usecases/get_secondary_accounts_extras.dart';
 import '../../domain/usecases/get_sets_progress.dart';
+import '../../domain/usecases/get_show_pack_point_cost.dart';
 import '../../domain/usecases/get_sync_quota.dart';
 import '../../domain/usecases/link_password.dart';
 import '../../domain/usecases/save_accounts_sort_option.dart';
 import '../../domain/usecases/save_app_language.dart';
 import '../../domain/usecases/save_card_display_style.dart';
+import '../../domain/usecases/save_show_pack_point_cost.dart';
 import '../../domain/usecases/send_password_reset_email.dart';
 import '../../domain/usecases/set_card_owned.dart';
 import '../../domain/usecases/set_primary_account.dart';
@@ -57,6 +59,7 @@ import '../../presentation/card_display/bloc/card_display_style_cubit.dart';
 import '../../presentation/card_sets/bloc/card_sets_bloc.dart';
 import '../../presentation/delete_account/bloc/delete_account_cubit.dart';
 import '../../presentation/language/bloc/language_cubit.dart';
+import '../../presentation/pack_point_cost/bloc/pack_point_cost_visibility_cubit.dart';
 import '../../presentation/password_reset/bloc/password_reset_cubit.dart';
 import '../../presentation/password_update/bloc/password_update_cubit.dart';
 import '../../presentation/rarity_scope/bloc/rarity_scope_cubit.dart';
@@ -149,6 +152,8 @@ Future<void> init() async {
   sl.registerLazySingleton(() => SaveAppLanguage(sl()));
   sl.registerLazySingleton(() => GetCardDisplayStyle(sl()));
   sl.registerLazySingleton(() => SaveCardDisplayStyle(sl()));
+  sl.registerLazySingleton(() => GetShowPackPointCost(sl()));
+  sl.registerLazySingleton(() => SaveShowPackPointCost(sl()));
   sl.registerLazySingleton(() => SetPrimaryAccount(sl()));
   sl.registerLazySingleton(() => GetCollectionStats(sl()));
   sl.registerLazySingleton(
@@ -275,6 +280,14 @@ Future<void> init() async {
     () => CardDisplayStyleCubit(
       getCardDisplayStyle: sl(),
       saveCardDisplayStyle: sl(),
+    ),
+  );
+  // Singleton aussi : un seul réglage d'affichage du coût en points de
+  // booster, relu au démarrage (voir main.dart) et fourni à la racine.
+  sl.registerLazySingleton(
+    () => PackPointCostVisibilityCubit(
+      getShowPackPointCost: sl(),
+      saveShowPackPointCost: sl(),
     ),
   );
 }

@@ -9,6 +9,7 @@ import 'presentation/auth/bloc/auth_bloc.dart';
 import 'presentation/card_display/bloc/card_display_style_cubit.dart';
 import 'presentation/card_sets/view/card_sets_page.dart';
 import 'presentation/language/bloc/language_cubit.dart';
+import 'presentation/pack_point_cost/bloc/pack_point_cost_visibility_cubit.dart';
 import 'presentation/rarity_scope/bloc/rarity_scope_cubit.dart';
 
 class CartodexApp extends StatelessWidget {
@@ -16,12 +17,13 @@ class CartodexApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // AuthBloc, RarityScopeCubit, LanguageCubit et
-    // CardDisplayStyleCubit sont fournis ici, à la racine : ce sont
-    // des états globaux de l'app (le compte applicatif connecté, le
-    // périmètre de raretés Σ / losange / étoile, la langue
-    // d'affichage, le rendu des cartes), pas des états propres à un
-    // écran — voir leur documentation dans injection_container.dart.
+    // AuthBloc, RarityScopeCubit, LanguageCubit, CardDisplayStyleCubit
+    // et PackPointCostVisibilityCubit sont fournis ici, à la racine :
+    // ce sont des états globaux de l'app (le compte applicatif
+    // connecté, le périmètre de raretés Σ / losange / étoile, la
+    // langue d'affichage, le rendu des cartes, l'affichage du coût en
+    // points de booster), pas des états propres à un écran — voir leur
+    // documentation dans injection_container.dart.
     return MultiBlocProvider(
       providers: [
         BlocProvider<AuthBloc>.value(value: sl<AuthBloc>()),
@@ -29,6 +31,9 @@ class CartodexApp extends StatelessWidget {
         BlocProvider<LanguageCubit>.value(value: sl<LanguageCubit>()),
         BlocProvider<CardDisplayStyleCubit>.value(
           value: sl<CardDisplayStyleCubit>(),
+        ),
+        BlocProvider<PackPointCostVisibilityCubit>.value(
+          value: sl<PackPointCostVisibilityCubit>(),
         ),
       ],
       child: BlocBuilder<LanguageCubit, AppLanguage>(

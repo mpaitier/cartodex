@@ -104,6 +104,28 @@ class UserPreferencesRepositoryImpl implements UserPreferencesRepository {
     }
   }
 
+  /// Une valeur jamais enregistrée vaut `true` : le bandeau est affiché
+  /// par défaut.
+  @override
+  Future<Either<Failure, bool>> getShowPackPointCost() async {
+    try {
+      final stored = await _localDataSource.getShowPackPointCost();
+      return Right(stored ?? true);
+    } on CacheException catch (e) {
+      return Left(CacheFailure(e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> saveShowPackPointCost(bool show) async {
+    try {
+      await _localDataSource.saveShowPackPointCost(show);
+      return const Right(null);
+    } on CacheException catch (e) {
+      return Left(CacheFailure(e.message));
+    }
+  }
+
   /// Les dates sont stockées en UTC, au format ISO 8601, et relues en
   /// heure locale. Une date illisible est ignorée plutôt que de faire
   /// échouer la lecture : au pire, une synchronisation de plus est

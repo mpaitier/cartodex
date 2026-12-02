@@ -10,6 +10,7 @@ import '../widgets/cloud_account_section.dart';
 import '../widgets/cloud_sync_feedback_listener.dart';
 import '../widgets/cloud_sync_tile.dart';
 import '../widgets/language_tile.dart';
+import '../widgets/pack_point_cost_tile.dart';
 import '../widgets/secondary_card_style_tile.dart';
 import '../widgets/settings_section_header.dart';
 import '../widgets/tcgp_accounts_tile.dart';
@@ -18,8 +19,9 @@ import '../widgets/unowned_card_style_tile.dart';
 /// Écran des paramètres, ouvert depuis l'accueil. Regroupe :
 ///
 /// - les comptes TCG Pocket ([TcgpAccountsTile]) ;
-/// - l'affichage des cartes non débloquées ([UnownedCardStyleTile]) et
-///   des cartes sur un compte secondaire ([SecondaryCardStyleTile]) ;
+/// - l'affichage des cartes non débloquées ([UnownedCardStyleTile]),
+///   des cartes sur un compte secondaire ([SecondaryCardStyleTile]) et
+///   du coût en points de booster ([PackPointCostTile]) ;
 /// - la synchronisation du référentiel ([CatalogSyncTile]) ;
 /// - la synchronisation cloud ([CloudSyncTile]) et le compte cloud
 ///   ([CloudAccountSection] : connexion, mot de passe, déconnexion,
@@ -30,7 +32,7 @@ import '../widgets/unowned_card_style_tile.dart';
 /// ([CardSetsBloc], [SyncBloc]), transmis par [route], pour qu'une
 /// synchronisation lancée ici mette l'accueil à jour, et les Blocs
 /// globaux fournis à la racine (`AuthBloc`, `LanguageCubit`,
-/// `CardDisplayStyleCubit`).
+/// `CardDisplayStyleCubit`, `PackPointCostVisibilityCubit`).
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
@@ -64,6 +66,7 @@ class SettingsPage extends StatelessWidget {
             SettingsSectionHeader(title: l10n.settingsSectionCardDisplay),
             const UnownedCardStyleTile(),
             const SecondaryCardStyleTile(),
+            const PackPointCostTile(),
             SettingsSectionHeader(title: l10n.settingsSectionCatalog),
             const CatalogSyncTile(),
             SettingsSectionHeader(title: l10n.settingsSectionCloud),
