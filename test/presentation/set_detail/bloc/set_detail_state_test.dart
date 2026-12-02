@@ -2,7 +2,7 @@ import 'package:cartodex/core/constants/card_rarities.dart';
 import 'package:cartodex/domain/entities/account.dart';
 import 'package:cartodex/domain/entities/card_category.dart';
 import 'package:cartodex/domain/entities/card_kind.dart';
-import 'package:cartodex/domain/entities/pack_point_cost.dart';
+import 'package:cartodex/domain/entities/pack_point_cost_line.dart';
 import 'package:cartodex/domain/entities/pokemon_card.dart';
 import 'package:cartodex/presentation/set_detail/bloc/owner_cards_scope.dart';
 import 'package:cartodex/presentation/set_detail/bloc/ownership_filter.dart';
@@ -399,31 +399,38 @@ void main() {
     }
 
     test('ne compte que les cartes que personne ne possède', () {
-      expect(
-        stateWith().missingPackPointCostForGroup(CardGroupFilter.all),
-        const PackPointCost(points: 3050, cardCount: 3),
+      final cost = stateWith().missingPackPointCostForGroup(
+        CardGroupFilter.all,
       );
+      expect(cost.points, 3050);
+      expect(cost.cardCount, 3);
     });
 
     test('suit le volet affiché', () {
       final state = stateWith();
-      expect(
-        state.missingPackPointCostForGroup(CardGroupFilter.diamond),
-        const PackPointCost(points: 150, cardCount: 1),
-      );
-      expect(
-        state.missingPackPointCostForGroup(CardGroupFilter.nonDiamond),
-        const PackPointCost(points: 2900, cardCount: 2),
-      );
+      final diamond =
+          state.missingPackPointCostForGroup(CardGroupFilter.diamond);
+      expect(diamond.points, 150);
+      expect(diamond.cardCount, 1);
+      final nonDiamond =
+          state.missingPackPointCostForGroup(CardGroupFilter.nonDiamond);
+      expect(nonDiamond.points, 2900);
+      expect(nonDiamond.cardCount, 2);
     });
 
     test('suit le filtre de rareté', () {
       final state = stateWith(
-        rarities: const {CardRarity(RarityGroup.crown, 1)},
+        rarities: {const CardRarity(RarityGroup.crown, 1)},
       );
       expect(
-        state.missingPackPointCostForGroup(CardGroupFilter.all),
-        const PackPointCost(points: 2500, cardCount: 1),
+        state.missingPackPointCostForGroup(CardGroupFilter.all).lines,
+        [
+          const PackPointCostLine(
+            rarity: CardRarity(RarityGroup.crown, 1),
+            unitPrice: 2500,
+            count: 1,
+          ),
+        ],
       );
     });
 

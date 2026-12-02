@@ -23,6 +23,7 @@ import '../widgets/card_grid_pager.dart';
 import '../widgets/card_images_preloader.dart';
 import '../widgets/owner_filter_banner.dart';
 import '../widgets/pack_point_cost_banner.dart';
+import '../widgets/pack_point_cost_dialog.dart';
 import '../widgets/pinch_gesture_detector.dart';
 import '../widgets/secondary_account_picker_dialog.dart';
 import '../widgets/set_detail_filter_action.dart';
@@ -47,7 +48,8 @@ import '../widgets/set_progress_summary.dart';
 ///
 /// Sous la barre du haut, un bandeau ([PackPointCostBanner]) donne le
 /// coût en points de booster des cartes manquantes du volet affiché,
-/// sauf pour les sets promo, absents de la boutique.
+/// sauf pour les sets promo, absents de la boutique. Un tap dessus
+/// ouvre le détail par rareté ([PackPointCostDialog]).
 ///
 /// Toutes les illustrations du set sont préchargées dès l'ouverture,
 /// par vagues ([CardImagesPreloader]), en commençant par celles du
@@ -218,6 +220,7 @@ class _SetDetailViewState extends State<_SetDetailView> {
                 PackPointCostBanner(
                   cost: state.missingPackPointCostForGroup(_activeGroup),
                   isFiltered: state.hasContentFilters,
+                  onTap: () => _openPackPointCostDialog(context, state),
                 ),
               Expanded(child: _buildBody(context, state)),
             ],
@@ -346,6 +349,18 @@ class _SetDetailViewState extends State<_SetDetailView> {
     if (filteredSelection.length != state.selectedRarities.length) {
       context.read<SetDetailBloc>().add(RarityFilterChanged(filteredSelection));
     }
+  }
+
+  /// Ouvre le détail par rareté du coût en points de booster, sur les
+  /// mêmes cartes que le bandeau (volet actif et filtres de contenu).
+  void _openPackPointCostDialog(BuildContext context, SetDetailState state) {
+    showDialog<void>(
+      context: context,
+      builder: (_) => PackPointCostDialog(
+        cost: state.missingPackPointCostForGroup(_activeGroup),
+        isFiltered: state.hasContentFilters,
+      ),
+    );
   }
 
   /// Ouvre le panneau de filtres sur le volet actif. Le Bloc de

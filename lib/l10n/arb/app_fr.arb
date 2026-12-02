@@ -903,5 +903,38 @@
   "packPointCostTooltip": "Prix des cartes manquantes dans la boutique de points de booster, à raison de 5 points par booster ouvert. Les cartes déjà sur un compte secondaire ne sont pas comptées : elles s'obtiennent par échange.",
   "@packPointCostTooltip": {
     "description": "Explication affichée au tap sur le bandeau de coût en points de booster."
+  },
+  "packPointCostDialogTitle": "Coût pour compléter",
+  "@packPointCostDialogTitle": {
+    "description": "Titre du détail par rareté du coût en points de booster."
+  },
+  "packPointCostDialogFiltered": "Calcul limité aux filtres actifs.",
+  "@packPointCostDialogFiltered": {
+    "description": "Rappel, dans le détail du coût, qu'un filtre de booster, de rareté ou de type restreint le calcul."
+  },
+  "packPointCostLine": "{price} pts × {count} =",
+  "@packPointCostLine": {
+    "description": "Calcul d'une ligne du détail du coût : prix d'une carte × nombre de cartes de cette rareté. Les deux nombres sont déjà formatés.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "packPointCostAmount": "{points} pts",
+  "@packPointCostAmount": {
+    "description": "Montant en points (sous-total d'une rareté ou total), déjà formaté.",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "packPointCostTotal": "Total",
+  "@packPointCostTotal": {
+    "description": "Libellé de la ligne de total du détail du coût."
   }
 }
