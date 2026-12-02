@@ -4,6 +4,9 @@ import '../../core/error/exceptions.dart';
 import '../../core/error/failures.dart';
 import '../../domain/entities/accounts_sort_option.dart';
 import '../../domain/entities/app_language.dart';
+import '../../domain/entities/card_display_style.dart';
+import '../../domain/entities/secondary_card_style.dart';
+import '../../domain/entities/unowned_card_style.dart';
 import '../../domain/repositories/user_preferences_repository.dart';
 import '../datasources/local/user_preferences_local_data_source.dart';
 
@@ -55,6 +58,46 @@ class UserPreferencesRepositoryImpl implements UserPreferencesRepository {
   Future<Either<Failure, void>> saveAppLanguage(AppLanguage language) async {
     try {
       await _localDataSource.saveAppLanguage(language.name);
+      return const Right(null);
+    } on CacheException catch (e) {
+      return Left(CacheFailure(e.message));
+    }
+  }
+
+  /// Les deux réglages sont stockés sous deux clés distinctes, chacun
+  /// sous son nom d'énumération. Une valeur absente ou plus reconnue
+  /// prend celle de [CardDisplayStyle.defaults], et le constructeur de
+  /// [CardDisplayStyle] corrige une combinaison devenue interdite.
+  @override
+  Future<Either<Failure, CardDisplayStyle>> getCardDisplayStyle() async {
+    try {
+      final unowned = _parseEnum(
+        UnownedCardStyle.values,
+        await _localDataSource.getUnownedCardStyle(),
+      );
+      final secondaryOnly = _parseEnum(
+        SecondaryCardStyle.values,
+        await _localDataSource.getSecondaryCardStyle(),
+      );
+      const defaults = CardDisplayStyle.defaults;
+      return Right(
+        CardDisplayStyle(
+          unowned: unowned ?? defaults.unowned,
+          secondaryOnly: secondaryOnly ?? defaults.secondaryOnly,
+        ),
+      );
+    } on CacheException catch (e) {
+      return Left(CacheFailure(e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> saveCardDisplayStyle(
+    CardDisplayStyle style,
+  ) async {
+    try {
+      await _localDataSource.saveUnownedCardStyle(style.unowned.name);
+      await _localDataSource.saveSecondaryCardStyle(style.secondaryOnly.name);
       return const Right(null);
     } on CacheException catch (e) {
       return Left(CacheFailure(e.message));

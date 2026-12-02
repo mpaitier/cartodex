@@ -16,12 +16,14 @@
 /// - "PROMO-B" (code de set dans le nom d'une carte) → "pb"
 /// - "Pokémon Center Lady" (carte) → "pokemon-center-lady"
 ///
+/// - "Nidoran♀" (carte) → "nidoran-f"
+///
 /// Elle peut donc échouer sur des noms à ponctuation inhabituelle (ex:
-/// "Mr. Mime", "Nidoran♀"/"Nidoran♂"...), ou sur des erreurs de
-/// saisie présentes dans le référentiel distant lui-même. Les lettres
-/// accentuées sont ramenées à leur lettre de base (voir
-/// [_removeDiacritics]), et trois autres cas récurrents sont traités
-/// directement dans [_slugify] :
+/// "Mr. Mime"...), ou sur des erreurs de saisie présentes dans le
+/// référentiel distant lui-même. Les lettres accentuées sont ramenées
+/// à leur lettre de base (voir [_removeDiacritics]), les symboles de
+/// genre deviennent une lettre (voir [_genderSymbols]), et trois
+/// autres cas récurrents sont traités directement dans [_slugify] :
 /// - deux mots concaténés sans espace mais séparés par une majuscule
 ///   (ex: "Teal MaskOgerpon") ;
 /// - un préfixe de forme régionale collé au nom du Pokémon, sans
@@ -86,6 +88,18 @@ abstract class PocketCardsImageSlug {
     'ù': 'u', 'ú': 'u', 'û': 'u', 'ü': 'u', //
     'Ù': 'U', 'Ú': 'U', 'Û': 'U', 'Ü': 'U', //
     'ç': 'c', 'Ç': 'C', 'ñ': 'n', 'Ñ': 'N', //
+  };
+
+  /// Symboles de genre et lettre qui les remplace dans le slug, pour
+  /// [_replaceGenderSymbols]. Le référentiel écrit "Nidoran♀" et
+  /// "Nidoran♂", et le site distingue les deux par un suffixe :
+  /// "nidoran-f-a4-223". Sans cette table, le symbole était traité
+  /// comme de la ponctuation et effacé : les deux Nidoran donnaient
+  /// "nidoran" (404). "-f" est confirmé sur le site ; "-m" en est
+  /// déduit par symétrie.
+  static const Map<String, String> _genderSymbols = {
+    '♀': ' f',
+    '♂': ' m',
   };
 
   /// Corrections manuelles pour les cartes dont le nom brut du
@@ -182,7 +196,7 @@ abstract class PocketCardsImageSlug {
   static String _slugify(String raw) {
     // En premier : les règles de découpage plus bas ne reconnaissent
     // que les lettres sans accent ([a-z], [A-Z]).
-    final withoutDiacritics = _removeDiacritics(raw);
+    final withoutDiacritics = _removeDiacritics(_replaceGenderSymbols(raw));
     final withRegionalFormSpace =
         _insertMissingRegionalFormSpace(withoutDiacritics);
     // Le référentiel distant concatène aussi parfois deux mots sans
@@ -225,6 +239,17 @@ abstract class PocketCardsImageSlug {
       buffer.write(_diacritics[char] ?? char);
     }
     return buffer.toString();
+  }
+
+  /// Remplace chaque symbole de genre de [raw] par sa lettre précédée
+  /// d'un espace (voir [_genderSymbols]), normalisé ensuite en tiret
+  /// par [_slugify] : "Nidoran♀" → "Nidoran f" → "nidoran-f".
+  static String _replaceGenderSymbols(String raw) {
+    var result = raw;
+    _genderSymbols.forEach((symbol, letter) {
+      result = result.replaceAll(symbol, letter);
+    });
+    return result;
   }
 
   /// Si [raw] commence par l'un de [_regionalFormPrefixes] (insensible

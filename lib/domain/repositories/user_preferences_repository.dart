@@ -3,6 +3,7 @@ import 'package:dartz/dartz.dart';
 import '../../core/error/failures.dart';
 import '../entities/accounts_sort_option.dart';
 import '../entities/app_language.dart';
+import '../entities/card_display_style.dart';
 
 /// Frontière entre le domaine et le stockage des réglages
 /// d'affichage choisis par l'utilisateur, conservés d'un lancement à
@@ -27,6 +28,16 @@ abstract class UserPreferencesRepository {
 
   /// Enregistre [language] comme langue d'affichage.
   Future<Either<Failure, void>> saveAppLanguage(AppLanguage language);
+
+  /// Réglages d'affichage des cartes enregistrés. Contrairement aux
+  /// autres réglages, jamais `null` : chaque valeur jamais choisie (ou
+  /// plus reconnue) prend sa valeur de [CardDisplayStyle.defaults], et
+  /// une combinaison interdite est corrigée par le constructeur de
+  /// [CardDisplayStyle].
+  Future<Either<Failure, CardDisplayStyle>> getCardDisplayStyle();
+
+  /// Enregistre [style] comme réglages d'affichage des cartes.
+  Future<Either<Failure, void>> saveCardDisplayStyle(CardDisplayStyle style);
 
   /// Dates des synchronisations cloud réussies du compte applicatif
   /// [userId] sur cet appareil (voir `SyncRateLimit`). Liste vide si
