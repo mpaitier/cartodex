@@ -2,8 +2,10 @@ import 'package:cartodex/domain/entities/account.dart';
 import 'package:cartodex/domain/entities/card_category.dart';
 import 'package:cartodex/domain/entities/card_kind.dart';
 import 'package:cartodex/domain/entities/pokemon_card.dart';
+import 'package:cartodex/presentation/set_detail/bloc/owner_cards_scope.dart';
 import 'package:cartodex/presentation/set_detail/bloc/ownership_filter.dart';
 import 'package:cartodex/presentation/set_detail/bloc/set_detail_state.dart';
+import 'package:cartodex/presentation/set_detail/bloc/sharing_filter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 PokemonCard _pokemon(String number, String element) => PokemonCard(
@@ -167,7 +169,8 @@ void main() {
       OwnershipFilter ownership = OwnershipFilter.secondary,
       String? secondaryAccountId,
       String? ownerAccountId,
-      bool uniqueOnly = false,
+      OwnerCardsScope scope = OwnerCardsScope.extras,
+      SharingFilter sharing = SharingFilter.all,
       Set<CardKind> kinds = const {},
     }) {
       return SetDetailState(
@@ -185,15 +188,16 @@ void main() {
         ownershipFilter: ownership,
         secondaryFilterAccountId: secondaryAccountId,
         ownerFilterAccountId: ownerAccountId,
-        uniqueOnly: uniqueOnly,
+        ownerCardsScope: scope,
+        sharingFilter: sharing,
         selectedKinds: kinds,
       );
     }
 
     test("n'est pas proposé sans compte secondaire précis", () {
-      final state = stateWith(uniqueOnly: true);
-      expect(state.isUniqueFilterAvailable, isFalse);
-      expect(state.effectiveUniqueOnly, isFalse);
+      final state = stateWith(sharing: SharingFilter.unique);
+      expect(state.isSharingFilterAvailable, isFalse);
+      expect(state.effectiveSharingFilter, SharingFilter.all);
       expect(_ids(state.visibleCards), ['A1-2', 'A1-3', 'A1-4']);
     });
 
@@ -203,9 +207,9 @@ void main() {
     });
 
     test('ne garde que les cartes que ce compte est seul à avoir', () {
-      final alice = stateWith(secondaryAccountId: 'alice', uniqueOnly: true);
+      final alice = stateWith(secondaryAccountId: 'alice', sharing: SharingFilter.unique);
       expect(_ids(alice.visibleCards), ['A1-2']);
-      final bob = stateWith(secondaryAccountId: 'bob', uniqueOnly: true);
+      final bob = stateWith(secondaryAccountId: 'bob', sharing: SharingFilter.unique);
       expect(_ids(bob.visibleCards), ['A1-4']);
     });
 
@@ -213,9 +217,9 @@ void main() {
       final state = stateWith(
         ownership: OwnershipFilter.all,
         ownerAccountId: 'bob',
-        uniqueOnly: true,
+        sharing: SharingFilter.unique,
       );
-      expect(state.isUniqueFilterAvailable, isTrue);
+      expect(state.isSharingFilterAvailable, isTrue);
       expect(_ids(state.visibleCards), ['A1-4']);
       expect(state.activeFilterCount, 1);
     });
@@ -229,8 +233,114 @@ void main() {
     });
 
     test('compte avec la possession dans les filtres actifs', () {
-      final state = stateWith(secondaryAccountId: 'alice', uniqueOnly: true);
+      final state = stateWith(secondaryAccountId: 'alice', sharing: SharingFilter.unique);
       expect(state.activeFilterCount, 1);
+    });
+  });
+  group('SetDetailState : partage et portée d\'un compte', () {
+    final sharingCards = [
+      _pokemon('1', 'grass'),
+      _pokemon('2', 'grass'),
+      _pokemon('3', 'fire'),
+      _pokemon('4', 'fire'),
+      _pokemon('5', 'fire'),
+    ];
+
+    Account account(String id, {bool isPrimary = false}) => Account(
+          id: id,
+          name: id,
+          gameAccountId: '0000',
+          isPrimary: isPrimary,
+          createdAt: DateTime(2026),
+        );
+
+    // bob possède 1 (aussi au principal), 3 (aussi chez alice), 4 (seul)
+    // et 5 (aussi au principal et chez alice).
+    SetDetailState ownerState({
+      String ownerAccountId = 'bob',
+      OwnerCardsScope scope = OwnerCardsScope.extras,
+      SharingFilter sharing = SharingFilter.all,
+      OwnershipFilter ownership = OwnershipFilter.all,
+      String? secondaryAccountId,
+    }) {
+      return SetDetailState(
+        cards: sharingCards,
+        accounts: [
+          account('main', isPrimary: true),
+          account('alice'),
+          account('bob'),
+        ],
+        ownershipByAccountId: const {
+          'main': {'A1-1', 'A1-5'},
+          'alice': {'A1-2', 'A1-3', 'A1-5'},
+          'bob': {'A1-1', 'A1-3', 'A1-4', 'A1-5'},
+        },
+        ownershipFilter: ownership,
+        secondaryFilterAccountId: secondaryAccountId,
+        ownerFilterAccountId: ownerAccountId,
+        ownerCardsScope: scope,
+        sharingFilter: sharing,
+      );
+    }
+
+    test('par défaut, seulement les cartes absentes du principal', () {
+      final state = ownerState();
+      expect(_ids(state.visibleCards), ['A1-3', 'A1-4']);
+      expect(state.activeFilterCount, 0);
+    });
+
+    test('« Toutes ses cartes » montre aussi celles du principal', () {
+      final state = ownerState(scope: OwnerCardsScope.all);
+      expect(_ids(state.visibleCards), ['A1-1', 'A1-3', 'A1-4', 'A1-5']);
+      expect(state.activeFilterCount, 1);
+    });
+
+    test('la portée ne s\'applique pas au compte principal', () {
+      final state = ownerState(ownerAccountId: 'main');
+      expect(state.isOwnerCardsScopeAvailable, isFalse);
+      expect(_ids(state.visibleCards), ['A1-1', 'A1-5']);
+    });
+
+    test('partagées, en plus du principal', () {
+      final state = ownerState(sharing: SharingFilter.shared);
+      expect(_ids(state.visibleCards), ['A1-3']);
+    });
+
+    test('partagées, toutes ses cartes', () {
+      final state = ownerState(
+        scope: OwnerCardsScope.all,
+        sharing: SharingFilter.shared,
+      );
+      expect(_ids(state.visibleCards), ['A1-1', 'A1-3', 'A1-5']);
+    });
+
+    test('uniques, quelle que soit la portée', () {
+      for (final scope in OwnerCardsScope.values) {
+        final state = ownerState(scope: scope, sharing: SharingFilter.unique);
+        expect(_ids(state.visibleCards), ['A1-4']);
+      }
+    });
+
+    test('les compteurs suivent la portée', () {
+      final extras = ownerState();
+      expect(extras.uniqueCardCount, 1);
+      expect(extras.sharedCardCount, 1);
+      final all = ownerState(scope: OwnerCardsScope.all);
+      expect(all.uniqueCardCount, 1);
+      expect(all.sharedCardCount, 3);
+    });
+
+    test('partagées dans le sous-filtre des secondaires', () {
+      final state = ownerState(
+        ownerAccountId: 'unused',
+        ownership: OwnershipFilter.secondary,
+        secondaryAccountId: 'alice',
+        sharing: SharingFilter.shared,
+      ).copyWith(ownerFilterAccountId: null);
+      // alice sans le principal : 2 (seule) et 3 (aussi chez bob).
+      expect(_ids(state.visibleCards), ['A1-3']);
+      expect(state.sharedCardCount, 1);
+      expect(state.uniqueCardCount, 1);
     });
   });
 }

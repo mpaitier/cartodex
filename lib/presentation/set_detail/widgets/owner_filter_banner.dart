@@ -9,18 +9,18 @@ import '../../../l10n/l10n.dart';
 /// certaines cartes sont visibles. Même flèche jaune que le badge de
 /// possession des comptes secondaires.
 ///
-/// [trailing], quand fourni, s'affiche à droite du texte : la puce des
-/// cartes uniques du compte (`UniqueCardsFilterChip`), le panneau de
-/// filtres ne proposant pas de filtre de possession sur cet écran.
+/// Le texte suit la portée choisie dans le panneau de filtres :
+/// seulement les cartes absentes du compte principal ([extrasOnly],
+/// le défaut), ou toutes les cartes du compte.
 class OwnerFilterBanner extends StatelessWidget {
   const OwnerFilterBanner({
     required this.accountName,
-    this.trailing,
+    required this.extrasOnly,
     super.key,
   });
 
   final String accountName;
-  final Widget? trailing;
+  final bool extrasOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -34,16 +34,14 @@ class OwnerFilterBanner extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              context.l10n.ownerFilterBanner(accountName),
+              extrasOnly
+                  ? context.l10n.ownerExtrasFilterBanner(accountName)
+                  : context.l10n.ownerFilterBanner(accountName),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelLarge,
             ),
           ),
-          if (trailing != null) ...[
-            const SizedBox(width: 8),
-            trailing!,
-          ],
         ],
       ),
     );

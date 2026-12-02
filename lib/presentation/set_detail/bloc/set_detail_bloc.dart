@@ -6,9 +6,11 @@ import '../../../domain/usecases/get_accounts.dart';
 import '../../../domain/usecases/get_cards_by_set.dart';
 import '../../../domain/usecases/get_owned_cards_id.dart';
 import '../../../domain/usecases/set_card_owned.dart';
+import 'owner_cards_scope.dart';
 import 'ownership_filter.dart';
 import 'set_detail_event.dart';
 import 'set_detail_state.dart';
+import 'sharing_filter.dart';
 
 /// ViewModel de l'écran de détail d'un set.
 ///
@@ -24,11 +26,12 @@ import 'set_detail_state.dart';
 /// L'écran peut être ouvert restreint aux cartes d'un compte (voir
 /// `SetDetailStarted.ownerFilterAccountId`) : la restriction est
 /// mémorisée dans l'état à l'ouverture, et appliquée par
-/// `SetDetailState.visibleCards`.
+/// `SetDetailState.visibleCards`, par défaut aux seules cartes que le
+/// compte principal n'a pas (voir [OwnerCardsScopeChanged]).
 ///
 /// Les filtres (booster, rareté, possession avec son sous-filtre par
-/// compte secondaire et sa puce "Uniques") vivent dans l'état et sont
-/// appliqués par
+/// compte secondaire et son filtre de partage) vivent dans l'état et
+/// sont appliqués par
 /// `SetDetailState.visibleCards`. Un changement de filtre de
 /// possession retire de la sélection de rareté les puces qui ne
 /// correspondent plus à aucune carte, sans quoi la grille se viderait
@@ -61,7 +64,8 @@ class SetDetailBloc extends Bloc<SetDetailEvent, SetDetailState> {
     on<FiltersCleared>(_onFiltersCleared);
     on<OwnershipFilterChanged>(_onOwnershipFilterChanged);
     on<SecondaryAccountFilterChanged>(_onSecondaryAccountFilterChanged);
-    on<UniqueOnlyChanged>(_onUniqueOnlyChanged);
+    on<SharingFilterChanged>(_onSharingFilterChanged);
+    on<OwnerCardsScopeChanged>(_onOwnerCardsScopeChanged);
   }
 
   final GetCardsBySet _getCardsBySet;
@@ -77,7 +81,8 @@ class SetDetailBloc extends Bloc<SetDetailEvent, SetDetailState> {
       state.copyWith(
         status: SetDetailStatus.loading,
         ownerFilterAccountId: event.ownerFilterAccountId,
-        uniqueOnly: event.uniqueOnly,
+        ownerCardsScope: OwnerCardsScope.extras,
+        sharingFilter: event.sharingFilter,
       ),
     );
 
@@ -273,16 +278,17 @@ class SetDetailBloc extends Bloc<SetDetailEvent, SetDetailState> {
         selectedKinds: const {},
         ownershipFilter: OwnershipFilter.all,
         secondaryFilterAccountId: null,
-        uniqueOnly: false,
+        ownerCardsScope: OwnerCardsScope.extras,
+        sharingFilter: SharingFilter.all,
       ),
     );
   }
 
   /// Change le filtre de possession et remet le sous-filtre par
-  /// compte à "tous" et la puce "Uniques" à faux : un compte choisi
-  /// pour un filtre n'a pas de sens pour un autre. Sur un écran
-  /// restreint à un compte, la puce "Uniques" ne dépend pas du filtre
-  /// de possession (qui n'y est pas proposé) : elle est conservée.
+  /// compte à "tous" et le filtre de partage à "toutes" : un compte
+  /// choisi pour un filtre n'a pas de sens pour un autre. Sur un écran
+  /// restreint à un compte, le filtre de partage ne dépend pas du
+  /// filtre de possession (qui n'y est pas proposé) : il est conservé.
   Future<void> _onOwnershipFilterChanged(
     OwnershipFilterChanged event,
     Emitter<SetDetailState> emit,
@@ -290,7 +296,9 @@ class SetDetailBloc extends Bloc<SetDetailEvent, SetDetailState> {
     final next = state.copyWith(
       ownershipFilter: event.filter,
       secondaryFilterAccountId: null,
-      uniqueOnly: state.ownerFilterAccountId != null && state.uniqueOnly,
+      sharingFilter: state.ownerFilterAccountId != null
+          ? state.sharingFilter
+          : SharingFilter.all,
     );
     emit(_withValidFilters(next));
   }
@@ -303,21 +311,32 @@ class SetDetailBloc extends Bloc<SetDetailEvent, SetDetailState> {
     emit(_withValidFilters(next));
   }
 
-  /// Coche ou décoche la puce "Uniques". Le choix est conservé quand
-  /// on passe d'un compte secondaire à l'autre dans le sous-filtre : on
-  /// compare ainsi les cartes uniques des comptes un par un.
-  Future<void> _onUniqueOnlyChanged(
-    UniqueOnlyChanged event,
+  /// Change le filtre de partage. Le choix est conservé quand on passe
+  /// d'un compte secondaire à l'autre dans le sous-filtre : on compare
+  /// ainsi les cartes uniques (ou partagées) des comptes un par un.
+  Future<void> _onSharingFilterChanged(
+    SharingFilterChanged event,
     Emitter<SetDetailState> emit,
   ) async {
-    emit(_withValidFilters(state.copyWith(uniqueOnly: event.uniqueOnly)));
+    emit(_withValidFilters(state.copyWith(sharingFilter: event.filter)));
+  }
+
+  /// Passe de « En plus du principal » à « Toutes ses cartes », ou
+  /// l'inverse. Les filtres de partage, de rareté et de type restent
+  /// en place, épurés des puces qui ne correspondent plus à aucune
+  /// carte.
+  Future<void> _onOwnerCardsScopeChanged(
+    OwnerCardsScopeChanged event,
+    Emitter<SetDetailState> emit,
+  ) async {
+    emit(_withValidFilters(state.copyWith(ownerCardsScope: event.scope)));
   }
 
   /// Retire de [next] les raretés et les types cochés qui ne
   /// correspondent plus à aucune carte après un changement de filtre
   /// de possession, sans quoi la grille se viderait sans qu'aucune
-  /// puce visible ne l'explique (idem après un changement de la puce
-  /// "Uniques"). Pour les raretés, on compare au volet
+  /// puce visible ne l'explique (idem après un changement du filtre de
+  /// partage ou de la portée d'un écran restreint à un compte). Pour les raretés, on compare au volet
   /// "tout" : une rareté cochée l'a été sur un volet où elle était
   /// proposée, donc présente dans le volet "tout" exactement quand
   /// elle l'est dans son propre volet.

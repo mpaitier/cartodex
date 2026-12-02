@@ -2,7 +2,9 @@ import 'package:equatable/equatable.dart';
 
 import '../../../core/constants/card_rarities.dart';
 import '../../../domain/entities/card_kind.dart';
+import 'owner_cards_scope.dart';
 import 'ownership_filter.dart';
+import 'sharing_filter.dart';
 
 /// Événements gérés par [SetDetailBloc][set_detail_bloc.dart].
 abstract class SetDetailEvent extends Equatable {
@@ -16,25 +18,25 @@ abstract class SetDetailEvent extends Equatable {
 /// [setId] et l'ensemble des identifiants de cartes possédées.
 ///
 /// [ownerFilterAccountId], quand fourni, restreint l'affichage aux
-/// seules cartes possédées par ce compte (utilisé depuis le détail
-/// des cartes en plus d'un compte secondaire). `null` = aucune
-/// restriction.
+/// cartes de ce compte (utilisé depuis le profil d'un compte
+/// secondaire) : par défaut, seulement celles que le compte principal
+/// n'a pas (voir `OwnerCardsScope`). `null` = aucune restriction.
 ///
-/// [uniqueOnly] coche d'emblée la puce "Uniques" (ouverture depuis le
-/// profil d'un compte en mode cartes uniques).
+/// [sharingFilter] sélectionne d'emblée un filtre de partage (ouverture
+/// depuis le profil d'un compte en mode cartes uniques).
 class SetDetailStarted extends SetDetailEvent {
   const SetDetailStarted(
     this.setId, {
     this.ownerFilterAccountId,
-    this.uniqueOnly = false,
+    this.sharingFilter = SharingFilter.all,
   });
 
   final String setId;
   final String? ownerFilterAccountId;
-  final bool uniqueOnly;
+  final SharingFilter sharingFilter;
 
   @override
-  List<Object?> get props => [setId, ownerFilterAccountId, uniqueOnly];
+  List<Object?> get props => [setId, ownerFilterAccountId, sharingFilter];
 }
 
 /// Déclenché par un appui simple sur une carte : bascule sa
@@ -113,10 +115,10 @@ class KindFilterChanged extends SetDetailEvent {
 }
 
 /// Déclenché par le bouton "Réinitialiser" du panneau de filtres :
-/// remet booster, rareté, possession (sous-filtre et puce "Uniques"
-/// compris) et type à
-/// leur valeur par défaut. Ne touche pas à la restriction à un compte
-/// fixée à l'ouverture de l'écran.
+/// remet booster, rareté, possession (sous-filtre, partage et portée
+/// « En plus du principal » compris) et type à leur valeur par défaut.
+/// Ne touche pas à la restriction à un compte fixée à l'ouverture de
+/// l'écran.
 class FiltersCleared extends SetDetailEvent {
   const FiltersCleared();
 }
@@ -145,15 +147,28 @@ class SecondaryAccountFilterChanged extends SetDetailEvent {
   @override
   List<Object?> get props => [accountId];
 }
-/// Déclenché par la puce "Uniques"
-/// ([UniqueCardsFilterChip][../widgets/unique_cards_filter_chip.dart]) :
-/// n'affiche que les cartes que le compte suivi est le seul à posséder
-/// (voir `SetDetailState.uniqueFilterAccountId`).
-class UniqueOnlyChanged extends SetDetailEvent {
-  const UniqueOnlyChanged(this.uniqueOnly);
 
-  final bool uniqueOnly;
+/// Déclenché par [SharingFilterBar][../widgets/sharing_filter_bar.dart] :
+/// toutes les cartes du compte suivi, seulement celles qu'il est le
+/// seul à posséder, ou seulement celles qu'un autre compte a aussi
+/// (voir `SetDetailState.sharingFilterAccountId`).
+class SharingFilterChanged extends SetDetailEvent {
+  const SharingFilterChanged(this.filter);
+
+  final SharingFilter filter;
 
   @override
-  List<Object?> get props => [uniqueOnly];
+  List<Object?> get props => [filter];
+}
+
+/// Déclenché par [OwnerCardsScopeBar][../widgets/owner_cards_scope_bar.dart],
+/// sur un écran restreint à un compte secondaire : seulement les cartes
+/// que ce compte a en plus du principal, ou toutes ses cartes.
+class OwnerCardsScopeChanged extends SetDetailEvent {
+  const OwnerCardsScopeChanged(this.scope);
+
+  final OwnerCardsScope scope;
+
+  @override
+  List<Object?> get props => [scope];
 }

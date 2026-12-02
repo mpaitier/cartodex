@@ -4,7 +4,9 @@ import '../../../core/constants/card_rarities.dart';
 import '../../../domain/entities/account.dart';
 import '../../../domain/entities/card_kind.dart';
 import '../../../domain/entities/pokemon_card.dart';
+import 'owner_cards_scope.dart';
 import 'ownership_filter.dart';
+import 'sharing_filter.dart';
 
 /// Étape du cycle de vie de [SetDetailState].
 enum SetDetailStatus {
@@ -43,7 +45,8 @@ class SetDetailState extends Equatable {
     this.ownershipFilter = OwnershipFilter.all,
     this.secondaryFilterAccountId,
     this.ownerFilterAccountId,
-    this.uniqueOnly = false,
+    this.ownerCardsScope = OwnerCardsScope.extras,
+    this.sharingFilter = SharingFilter.all,
     this.errorMessage,
   });
 
@@ -88,11 +91,16 @@ class SetDetailState extends Equatable {
   /// de l'écran (voir `SetDetailStarted`), jamais modifié ensuite.
   final String? ownerFilterAccountId;
 
-  /// Vrai quand la puce "Uniques" est cochée : seules les cartes que le
-  /// compte suivi ([uniqueFilterAccountId]) est le seul à posséder
-  /// restent visibles. Pour la valeur réellement appliquée, voir
-  /// [effectiveUniqueOnly].
-  final bool uniqueOnly;
+  /// Sur un écran restreint à un compte ([ownerFilterAccountId]) :
+  /// seulement les cartes que ce compte a en plus du principal (défaut),
+  /// ou toutes ses cartes. Pour la valeur réellement appliquée, voir
+  /// [effectiveOwnerCardsScope].
+  final OwnerCardsScope ownerCardsScope;
+
+  /// Filtre de partage des cartes du compte suivi
+  /// ([sharingFilterAccountId]) : toutes, uniques ou partagées. Pour la
+  /// valeur réellement appliquée, voir [effectiveSharingFilter].
+  final SharingFilter sharingFilter;
 
   final String? errorMessage;
 
@@ -152,51 +160,104 @@ class SetDetailState extends Equatable {
     ];
   }
 
-  /// Le compte dont on peut isoler les cartes uniques : celui de la
-  /// restriction fixée à l'ouverture ([ownerFilterAccountId]), sinon
-  /// le compte choisi dans le sous-filtre des secondaires. `null`
-  /// quand aucun compte précis n'est suivi : "uniques" n'aurait alors
-  /// pas de sens.
-  String? get uniqueFilterAccountId {
+  /// Le compte de la restriction ([ownerFilterAccountId]), `null`
+  /// sans restriction ou si ce compte n'existe plus. Donne son nom à la
+  /// rubrique « Cartes de … » du panneau de filtres.
+  Account? get ownerFilterAccount {
+    final id = ownerFilterAccountId;
+    if (id == null) return null;
+    for (final account in accounts) {
+      if (account.id == id) return account;
+    }
+    return null;
+  }
+
+  /// Vrai quand le choix « En plus du principal » / « Toutes ses
+  /// cartes » a un sens : l'écran est restreint à un compte, et ce n'est
+  /// pas le compte principal (qui n'a rien « en plus » de lui-même).
+  bool get isOwnerCardsScopeAvailable {
+    final id = ownerFilterAccountId;
+    final primaryId = primaryAccountId;
+    return id != null && primaryId != null && id != primaryId;
+  }
+
+  /// La portée réellement appliquée : [ownerCardsScope] quand le choix
+  /// est proposé, sinon toutes les cartes du compte.
+  OwnerCardsScope get effectiveOwnerCardsScope =>
+      isOwnerCardsScopeAvailable ? ownerCardsScope : OwnerCardsScope.all;
+
+  /// Le compte dont on peut séparer les cartes uniques des cartes
+  /// partagées : celui de la restriction fixée à l'ouverture
+  /// ([ownerFilterAccountId]), sinon le compte choisi dans le
+  /// sous-filtre des secondaires. `null` quand aucun compte précis
+  /// n'est suivi : le filtre de partage n'aurait alors pas de sens.
+  String? get sharingFilterAccountId {
     final ownerId = ownerFilterAccountId;
     if (ownerId != null) return ownerId;
     if (ownershipFilter != OwnershipFilter.secondary) return null;
     return effectiveSecondaryFilterAccountId;
   }
 
-  /// Vrai quand la puce "Uniques" a quelque chose à départager : un
+  /// Vrai quand le filtre de partage a quelque chose à départager : un
   /// compte est suivi, et il existe au moins un autre compte.
-  bool get isUniqueFilterAvailable =>
-      uniqueFilterAccountId != null && accounts.length > 1;
+  bool get isSharingFilterAvailable =>
+      sharingFilterAccountId != null && accounts.length > 1;
 
-  /// Le filtre "uniques" réellement appliqué. Retombe à faux quand le
-  /// compte suivi disparaît (ex: retour à "Tous les secondaires"), sans
-  /// effacer le choix : il revient dès qu'un compte est à nouveau
-  /// sélectionné, pour comparer les comptes un par un.
-  bool get effectiveUniqueOnly => uniqueOnly && isUniqueFilterAvailable;
+  /// Le filtre de partage réellement appliqué. Retombe sur
+  /// [SharingFilter.all] quand le compte suivi disparaît (ex: retour à
+  /// "Tous les secondaires"), sans effacer le choix : il revient dès
+  /// qu'un compte est à nouveau sélectionné, pour comparer les comptes
+  /// un par un.
+  SharingFilter get effectiveSharingFilter =>
+      isSharingFilterAvailable ? sharingFilter : SharingFilter.all;
+
+  /// Cartes possédées par au moins un autre compte que [accountId],
+  /// principal ou secondaire (tous sets confondus).
+  Set<String> _ownedByOthersThan(String accountId) {
+    final result = <String>{};
+    for (final entry in ownershipByAccountId.entries) {
+      if (entry.key == accountId) continue;
+      result.addAll(entry.value);
+    }
+    return result;
+  }
 
   /// Cartes que [accountId] possède et qu'aucun autre compte, principal
   /// ou secondaire, ne possède (tous sets confondus, comme
   /// [ownershipByAccountId]).
   Set<String> uniqueCardIdsOf(String accountId) {
     final owned = ownershipByAccountId[accountId] ?? const <String>{};
-    final ownedByOthers = <String>{};
-    for (final entry in ownershipByAccountId.entries) {
-      if (entry.key == accountId) continue;
-      ownedByOthers.addAll(entry.value);
-    }
-    return owned.difference(ownedByOthers);
+    return owned.difference(_ownedByOthersThan(accountId));
   }
 
-  /// Nombre de cartes uniques du compte suivi dans ce set, affiché sur
-  /// la puce "Uniques" même quand elle n'est pas cochée. Suit les
-  /// filtres de booster, de rareté et de type, comme le compteur de la
-  /// barre du haut. 0 quand aucun compte n'est suivi.
-  int get uniqueCardCount {
-    final accountId = uniqueFilterAccountId;
+  /// Cartes que [accountId] possède et qu'au moins un autre compte a
+  /// aussi. Complément de [uniqueCardIdsOf] parmi les cartes du compte.
+  Set<String> sharedCardIdsOf(String accountId) {
+    final owned = ownershipByAccountId[accountId] ?? const <String>{};
+    return owned.intersection(_ownedByOthersThan(accountId));
+  }
+
+  /// Nombre de cartes uniques du compte suivi, affiché sur la puce
+  /// "Uniques" même quand elle n'est pas sélectionnée (voir
+  /// [_sharingCount]).
+  int get uniqueCardCount => _sharingCount(uniqueCardIdsOf);
+
+  /// Nombre de cartes partagées du compte suivi, pour la puce
+  /// "Partagées" (voir [_sharingCount]).
+  int get sharedCardCount => _sharingCount(sharedCardIdsOf);
+
+  /// Nombre de cartes que la puce de partage afficherait si on la
+  /// sélectionnait : les cartes [idsOf] du compte suivi, parmi celles
+  /// que montrent déjà la restriction et sa portée, le filtre de
+  /// possession et les filtres de booster, de rareté et de type. 0
+  /// quand aucun compte n'est suivi.
+  int _sharingCount(Set<String> Function(String accountId) idsOf) {
+    final accountId = sharingFilterAccountId;
     if (accountId == null) return 0;
-    final uniqueIds = uniqueCardIdsOf(accountId);
-    return _progressCards.where((card) => uniqueIds.contains(card.id)).length;
+    final ids = idsOf(accountId);
+    return _applyContentFilters(_filterByOwnership(_scopedCards))
+        .where((card) => ids.contains(card.id))
+        .length;
   }
 
   /// Cartes possédées par le compte principal — ce que le tap
@@ -219,27 +280,39 @@ class SetDetailState extends Equatable {
   }
 
   /// Cartes du set une fois appliquée la restriction à un compte
-  /// ([ownerFilterAccountId]), avant tout autre filtre. Sans
-  /// restriction, ce sont simplement toutes les cartes. Ne concerne
-  /// que ce qui est affiché dans la grille : les compteurs de
-  /// progression ([baseTotal], [baseOwned]...) restent calculés sur
-  /// tout le set.
+  /// ([ownerFilterAccountId]) et sa portée ([effectiveOwnerCardsScope] :
+  /// seulement les cartes absentes du compte principal, ou toutes),
+  /// avant tout autre filtre. Sans restriction, ce sont simplement
+  /// toutes les cartes. Ne concerne que ce qui est affiché dans la
+  /// grille : les compteurs de progression ([baseTotal],
+  /// [baseOwned]...) restent calculés sur tout le set.
   List<PokemonCard> get _scopedCards {
     final id = ownerFilterAccountId;
     if (id == null) return cards;
-    final owned = ownershipByAccountId[id] ?? const <String>{};
+    var owned = ownershipByAccountId[id] ?? const <String>{};
+    if (effectiveOwnerCardsScope == OwnerCardsScope.extras) {
+      owned = owned.difference(primaryOwnedCardIds);
+    }
     return cards.where((card) => owned.contains(card.id)).toList();
   }
 
   /// [_scopedCards] une fois appliqués le filtre de possession
-  /// ([_filterByOwnership]) puis, s'il est actif, le filtre "uniques"
-  /// ([effectiveUniqueOnly]).
+  /// ([_filterByOwnership]) puis, s'il est actif, le filtre de partage
+  /// ([effectiveSharingFilter]).
   List<PokemonCard> get _ownershipScopedCards {
     final byOwnership = _filterByOwnership(_scopedCards);
-    final accountId = uniqueFilterAccountId;
-    if (!effectiveUniqueOnly || accountId == null) return byOwnership;
-    final uniqueIds = uniqueCardIdsOf(accountId);
-    return byOwnership.where((card) => uniqueIds.contains(card.id)).toList();
+    final accountId = sharingFilterAccountId;
+    if (accountId == null) return byOwnership;
+    final Set<String> ids;
+    switch (effectiveSharingFilter) {
+      case SharingFilter.all:
+        return byOwnership;
+      case SharingFilter.unique:
+        ids = uniqueCardIdsOf(accountId);
+      case SharingFilter.shared:
+        ids = sharedCardIdsOf(accountId);
+    }
+    return byOwnership.where((card) => ids.contains(card.id)).toList();
   }
 
   /// [base] restreintes par le filtre de possession. Les trois valeurs
@@ -320,15 +393,19 @@ class SetDetailState extends Equatable {
   /// Nombre de filtres actifs (booster, rareté, possession, type),
   /// pour la pastille du bouton de filtre de la barre du haut. Chaque
   /// filtre compte pour un, quel que soit le nombre de puces cochées ;
-  /// le sous-filtre par compte secondaire et la puce "Uniques" font
-  /// partie de la possession. Sur un écran restreint à un compte, où
-  /// le filtre de possession n'est pas proposé, la puce "Uniques"
-  /// compte seule.
+  /// le sous-filtre par compte secondaire, le filtre de partage et, sur
+  /// un écran restreint à un compte, la portée « Toutes ses cartes »
+  /// font partie de la possession. « En plus du principal » est la
+  /// valeur par défaut de cet écran : elle ne compte pas.
   int get activeFilterCount {
     var count = 0;
     if (selectedPack != null) count++;
     if (selectedRarities.isNotEmpty) count++;
-    if (ownershipFilter != OwnershipFilter.all || effectiveUniqueOnly) {
+    final ownerScopeChanged = isOwnerCardsScopeAvailable &&
+        ownerCardsScope != OwnerCardsScope.extras;
+    if (ownershipFilter != OwnershipFilter.all ||
+        effectiveSharingFilter != SharingFilter.all ||
+        ownerScopeChanged) {
       count++;
     }
     if (selectedKinds.isNotEmpty) count++;
@@ -336,8 +413,8 @@ class SetDetailState extends Equatable {
   }
 
   /// Cartes à afficher compte tenu des filtres courants (restriction
-  /// à un compte, possession, uniques, booster, rareté et type,
-  /// cumulatifs).
+  /// à un compte et sa portée, possession, partage, booster, rareté et
+  /// type, cumulatifs).
   List<PokemonCard> get visibleCards =>
       _applyContentFilters(_ownershipScopedCards);
 
@@ -463,7 +540,8 @@ class SetDetailState extends Equatable {
     OwnershipFilter? ownershipFilter,
     Object? secondaryFilterAccountId = _unset,
     Object? ownerFilterAccountId = _unset,
-    bool? uniqueOnly,
+    OwnerCardsScope? ownerCardsScope,
+    SharingFilter? sharingFilter,
     String? errorMessage,
   }) {
     return SetDetailState(
@@ -483,7 +561,8 @@ class SetDetailState extends Equatable {
       ownerFilterAccountId: identical(ownerFilterAccountId, _unset)
           ? this.ownerFilterAccountId
           : ownerFilterAccountId as String?,
-      uniqueOnly: uniqueOnly ?? this.uniqueOnly,
+      ownerCardsScope: ownerCardsScope ?? this.ownerCardsScope,
+      sharingFilter: sharingFilter ?? this.sharingFilter,
       errorMessage: errorMessage,
     );
   }
@@ -500,7 +579,8 @@ class SetDetailState extends Equatable {
         ownershipFilter,
         secondaryFilterAccountId,
         ownerFilterAccountId,
-        uniqueOnly,
+        ownerCardsScope,
+        sharingFilter,
         errorMessage,
       ];
 }
