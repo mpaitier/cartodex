@@ -12,7 +12,9 @@ import '../../rarity_scope/bloc/rarity_scope_card_group.dart';
 import '../../rarity_scope/bloc/rarity_scope_cubit.dart';
 import '../bloc/set_detail_bloc.dart';
 import '../bloc/set_detail_event.dart';
+import '../bloc/owner_cards_scope.dart';
 import '../bloc/set_detail_state.dart';
+import '../bloc/sharing_filter.dart';
 import '../widgets/bulk_add_action.dart';
 import '../widgets/bulk_add_confirmation_dialog.dart';
 import '../widgets/card_element_logo.dart';
@@ -25,7 +27,6 @@ import '../widgets/secondary_account_picker_dialog.dart';
 import '../widgets/set_detail_filter_action.dart';
 import '../widgets/set_detail_filter_sheet.dart';
 import '../widgets/set_progress_summary.dart';
-import '../widgets/unique_cards_filter_chip.dart';
 
 /// Écran de détail d'un set : ses cartes, filtrables par booster, par
 /// rareté (multi-sélection), par possession (principal, secondaires
@@ -53,11 +54,12 @@ import '../widgets/unique_cards_filter_chip.dart';
 /// toutes les cartes actuellement affichées au compte principal.
 ///
 /// Quand [ownerFilterAccountId] est fourni (ouverture depuis le
-/// détail des cartes en plus d'un compte secondaire), seules les
-/// cartes possédées par ce compte sont affichées, avec un bandeau
-/// ([OwnerFilterBanner]) qui le rappelle. Ce bandeau porte aussi la
-/// puce des cartes uniques du compte ([UniqueCardsFilterChip]), déjà
-/// cochée quand [uniqueOnly] est vrai.
+/// profil d'un compte secondaire), seules les cartes de ce compte sont
+/// affichées, par défaut celles que le compte principal n'a pas, avec
+/// un bandeau ([OwnerFilterBanner]) qui le rappelle. Le panneau de
+/// filtres permet de passer à toutes ses cartes et de séparer ses
+/// cartes uniques de celles qu'il partage avec d'autres comptes ; les
+/// uniques sont déjà sélectionnées quand [uniqueOnly] est vrai.
 class SetDetailPage extends StatelessWidget {
   const SetDetailPage({
     required this.set,
@@ -80,9 +82,12 @@ class SetDetailPage extends StatelessWidget {
   /// Nom du compte de [ownerFilterAccountId], pour le bandeau.
   final String? ownerFilterAccountName;
 
-  /// Coche d'emblée la puce "Uniques" (ouverture depuis le profil d'un
-  /// compte en mode cartes uniques).
+  /// Sélectionne d'emblée les cartes uniques (ouverture depuis le
+  /// profil d'un compte en mode cartes uniques).
   final bool uniqueOnly;
+
+  SharingFilter get _initialSharingFilter =>
+      uniqueOnly ? SharingFilter.unique : SharingFilter.all;
 
   @override
   Widget build(BuildContext context) {
@@ -92,14 +97,14 @@ class SetDetailPage extends StatelessWidget {
           SetDetailStarted(
             set.id,
             ownerFilterAccountId: ownerFilterAccountId,
-            uniqueOnly: uniqueOnly,
+            sharingFilter: _initialSharingFilter,
           ),
         ),
       child: _SetDetailView(
         set: set,
         ownerFilterAccountId: ownerFilterAccountId,
         ownerFilterAccountName: ownerFilterAccountName,
-        uniqueOnly: uniqueOnly,
+        initialSharingFilter: _initialSharingFilter,
       ),
     );
   }
@@ -110,13 +115,15 @@ class _SetDetailView extends StatefulWidget {
     required this.set,
     required this.ownerFilterAccountId,
     required this.ownerFilterAccountName,
-    required this.uniqueOnly,
+    required this.initialSharingFilter,
   });
 
   final CardSet set;
   final String? ownerFilterAccountId;
   final String? ownerFilterAccountName;
-  final bool uniqueOnly;
+
+  /// Filtre de partage de l'ouverture, réutilisé par "Réessayer".
+  final SharingFilter initialSharingFilter;
 
   @override
   State<_SetDetailView> createState() => _SetDetailViewState();
@@ -200,7 +207,7 @@ class _SetDetailViewState extends State<_SetDetailView> {
               if (ownerName != null)
                 OwnerFilterBanner(
                   accountName: ownerName,
-                  trailing: _uniqueCardsChip(context, state),
+                  extrasOnly: _bannerShowsExtras(state),
                 ),
               Expanded(child: _buildBody(context, state)),
             ],
@@ -210,19 +217,15 @@ class _SetDetailViewState extends State<_SetDetailView> {
     );
   }
 
-  /// Puce "Uniques" du bandeau, `null` tant que les cartes ne sont pas
-  /// chargées ou s'il n'existe aucun autre compte à comparer.
-  Widget? _uniqueCardsChip(BuildContext context, SetDetailState state) {
-    if (state.status != SetDetailStatus.loaded ||
-        !state.isUniqueFilterAvailable) {
-      return null;
-    }
-    return UniqueCardsFilterChip(
-      count: state.uniqueCardCount,
-      selected: state.effectiveUniqueOnly,
-      onSelected: (selected) =>
-          context.read<SetDetailBloc>().add(UniqueOnlyChanged(selected)),
-    );
+  /// Vrai quand le bandeau doit parler des cartes absentes du
+  /// principal. Tant que les comptes ne sont pas chargés, la portée
+  /// effective n'est pas encore connue : on suit le choix enregistré,
+  /// pour ne pas changer de texte juste après l'ouverture.
+  bool _bannerShowsExtras(SetDetailState state) {
+    final scope = state.accounts.isEmpty
+        ? state.ownerCardsScope
+        : state.effectiveOwnerCardsScope;
+    return scope == OwnerCardsScope.extras;
   }
 
   /// `null` tant que les cartes ne sont pas chargées, pour laisser
@@ -256,7 +259,7 @@ class _SetDetailViewState extends State<_SetDetailView> {
               SetDetailStarted(
                 widget.set.id,
                 ownerFilterAccountId: widget.ownerFilterAccountId,
-                uniqueOnly: widget.uniqueOnly,
+                sharingFilter: widget.initialSharingFilter,
               ),
             ),
       );

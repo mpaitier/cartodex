@@ -40,6 +40,17 @@ void main() {
       expect(PocketCardsImageSlug.fromCardName('X-1', 'Porygon2'), 'porygon-2');
     });
 
+    test('les symboles de genre deviennent un suffixe -f / -m', () {
+      expect(
+        PocketCardsImageSlug.fromCardName('A4-223', 'Nidoran♀'),
+        'nidoran-f',
+      );
+      expect(
+        PocketCardsImageSlug.fromCardName('A4-226', 'Nidoran♂'),
+        'nidoran-m',
+      );
+    });
+
     test('les corrections manuelles passent avant la conversion', () {
       expect(
         PocketCardsImageSlug.fromCardName('A2a-23', 'Palkia'),

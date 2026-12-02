@@ -10,11 +10,12 @@ import '../bloc/set_detail_event.dart';
 import '../bloc/set_detail_state.dart';
 import 'card_kind_filter_bar.dart';
 import 'filter_sheet_section.dart';
+import 'owner_cards_scope_bar.dart';
 import 'ownership_filter_bar.dart';
 import 'pack_filter_bar.dart';
 import 'rarity_filter_bar.dart';
 import 'secondary_account_filter_bar.dart';
-import 'unique_cards_filter_chip.dart';
+import 'sharing_filter_bar.dart';
 
 /// Panneau de filtres du détail d'un set, ouvert depuis le bouton de
 /// la barre du haut (`SetDetailFilterAction`).
@@ -22,8 +23,14 @@ import 'unique_cards_filter_chip.dart';
 /// Regroupe tous les filtres de la grille, rubrique par rubrique
 /// ([FilterSheetSection]) : booster, rareté, possession (avec le
 /// sous-filtre par compte secondaire et, dès qu'un compte y est choisi,
-/// la puce de ses cartes uniques [UniqueCardsFilterChip]) et type
+/// le filtre de partage [SharingFilterBar]) et type
 /// ([CardKindFilterBar]).
+///
+/// Sur un set ouvert depuis le profil d'un compte secondaire, la
+/// rubrique de possession laisse place à « Cartes de … » : cartes en
+/// plus du principal ou toutes ([OwnerCardsScopeBar]), puis toutes,
+/// uniques ou partagées ([SharingFilterBar]).
+///
 /// Une rubrique sans choix à proposer est masquée. "Réinitialiser"
 /// remet tout à zéro ([FiltersCleared]).
 ///
@@ -55,9 +62,16 @@ class SetDetailFilterSheet extends StatelessWidget {
         final rarities = state.availableRaritiesForGroup(activeGroup);
         final hasRarities = rarities.length > 1;
         final hasOwnership = state.availableOwnershipFilters.length > 1;
+        final ownerAccount = state.ownerFilterAccount;
+        final hasOwnerCards = ownerAccount != null &&
+            (state.isOwnerCardsScopeAvailable ||
+                state.isSharingFilterAvailable);
         final hasKinds = state.availableKinds.length > 1;
-        final hasAnyFilter =
-            hasPacks || hasRarities || hasOwnership || hasKinds;
+        final hasAnyFilter = hasPacks ||
+            hasRarities ||
+            hasOwnership ||
+            hasOwnerCards ||
+            hasKinds;
 
         return SafeArea(
           child: Column(
@@ -126,13 +140,28 @@ class SetDetailFilterSheet extends StatelessWidget {
                               ),
                             if (state.ownershipFilter ==
                                     OwnershipFilter.secondary &&
-                                state.isUniqueFilterAvailable)
-                              _UniqueCardsRow(
-                                count: state.uniqueCardCount,
-                                selected: state.effectiveUniqueOnly,
-                                onSelected: (selected) =>
-                                    bloc.add(UniqueOnlyChanged(selected)),
+                                state.isSharingFilterAvailable)
+                              _sharingFilterBar(state, bloc),
+                          ],
+                        ),
+                      ),
+                      FilterSheetSection(
+                        title: ownerAccount == null
+                            ? ''
+                            : l10n.filterSectionOwnerCards(ownerAccount.name),
+                        visible: hasOwnerCards,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (state.isOwnerCardsScopeAvailable)
+                              OwnerCardsScopeBar(
+                                selectedScope: state.ownerCardsScope,
+                                onScopeSelected: (scope) =>
+                                    bloc.add(OwnerCardsScopeChanged(scope)),
                               ),
+                            if (state.isSharingFilterAvailable)
+                              _sharingFilterBar(state, bloc),
                           ],
                         ),
                       ),
@@ -156,33 +185,15 @@ class SetDetailFilterSheet extends StatelessWidget {
       },
     );
   }
-}
 
-/// Ligne de la puce "Uniques", alignée sur les barres de puces du
-/// panneau (même marge que `FilterChipWrap`).
-class _UniqueCardsRow extends StatelessWidget {
-  const _UniqueCardsRow({
-    required this.count,
-    required this.selected,
-    required this.onSelected,
-  });
-
-  final int count;
-  final bool selected;
-  final ValueChanged<bool> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: UniqueCardsFilterChip(
-          count: count,
-          selected: selected,
-          onSelected: onSelected,
-        ),
-      ),
+  /// Filtre de partage du compte suivi, commun au sous-filtre des
+  /// secondaires et à la rubrique « Cartes de … ».
+  static Widget _sharingFilterBar(SetDetailState state, SetDetailBloc bloc) {
+    return SharingFilterBar(
+      selectedFilter: state.effectiveSharingFilter,
+      uniqueCount: state.uniqueCardCount,
+      sharedCount: state.sharedCardCount,
+      onFilterSelected: (filter) => bloc.add(SharingFilterChanged(filter)),
     );
   }
 }

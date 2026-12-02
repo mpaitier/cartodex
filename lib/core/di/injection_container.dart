@@ -27,6 +27,7 @@ import '../../domain/usecases/delete_cloud_account.dart';
 import '../../domain/usecases/get_accounts.dart';
 import '../../domain/usecases/get_accounts_sort_option.dart';
 import '../../domain/usecases/get_app_language.dart';
+import '../../domain/usecases/get_card_display_style.dart';
 import '../../domain/usecases/get_cards.dart';
 import '../../domain/usecases/get_cards_by_set.dart';
 import '../../domain/usecases/get_collection_stats.dart';
@@ -37,6 +38,7 @@ import '../../domain/usecases/get_sync_quota.dart';
 import '../../domain/usecases/link_password.dart';
 import '../../domain/usecases/save_accounts_sort_option.dart';
 import '../../domain/usecases/save_app_language.dart';
+import '../../domain/usecases/save_card_display_style.dart';
 import '../../domain/usecases/send_password_reset_email.dart';
 import '../../domain/usecases/set_card_owned.dart';
 import '../../domain/usecases/set_primary_account.dart';
@@ -51,6 +53,7 @@ import '../../domain/usecases/watch_auth_state.dart';
 import '../../presentation/account_extras/bloc/account_extras_bloc.dart';
 import '../../presentation/accounts/bloc/accounts_bloc.dart';
 import '../../presentation/auth/bloc/auth_bloc.dart';
+import '../../presentation/card_display/bloc/card_display_style_cubit.dart';
 import '../../presentation/card_sets/bloc/card_sets_bloc.dart';
 import '../../presentation/delete_account/bloc/delete_account_cubit.dart';
 import '../../presentation/language/bloc/language_cubit.dart';
@@ -144,6 +147,8 @@ Future<void> init() async {
   sl.registerLazySingleton(() => SaveAccountsSortOption(sl()));
   sl.registerLazySingleton(() => GetAppLanguage(sl()));
   sl.registerLazySingleton(() => SaveAppLanguage(sl()));
+  sl.registerLazySingleton(() => GetCardDisplayStyle(sl()));
+  sl.registerLazySingleton(() => SaveCardDisplayStyle(sl()));
   sl.registerLazySingleton(() => SetPrimaryAccount(sl()));
   sl.registerLazySingleton(() => GetCollectionStats(sl()));
   sl.registerLazySingleton(
@@ -263,5 +268,13 @@ Future<void> init() async {
   // l'app, relue au démarrage (voir main.dart) et fournie à la racine.
   sl.registerLazySingleton(
     () => LanguageCubit(getAppLanguage: sl(), saveAppLanguage: sl()),
+  );
+  // Singleton aussi : un seul style d'affichage des cartes pour toute
+  // l'app, relu au démarrage (voir main.dart) et fourni à la racine.
+  sl.registerLazySingleton(
+    () => CardDisplayStyleCubit(
+      getCardDisplayStyle: sl(),
+      saveCardDisplayStyle: sl(),
+    ),
   );
 }

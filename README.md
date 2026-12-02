@@ -42,9 +42,9 @@ Un tap coche une carte pour le compte principal et un double-tap ouvre le choix 
 
 ### Comptes
 
-L'app gère un compte principal et autant de secondaires qu'on veut. Pour chaque secondaire, on voit les cartes qu'il a et que le principal n'a pas, et un écran les détaille set par set. La liste se trie et se filtre par extension. On y accède depuis les paramètres.
+Dans le détail d'un set, un tap coche une carte pour le compte principal et un double-tap ouvre le choix d'un compte secondaire. L'illustration change selon la possession : en couleur pour le principal, coupée en diagonale avec une moitié grisée quand seul un secondaire l'a, grisée quand personne ne l'a. Ces deux rendus se règlent dans les paramètres : une carte non débloquée peut afficher son numéro au lieu de l'illustration, et une carte d'un compte secondaire peut garder sa moitié haute ou basse en couleur, ou être entièrement grisée si les cartes non débloquées affichent leur numéro. Chaque choix est prévisualisé sur une carte d'exemple (Milotic ex). Trois volets se suivent au swipe (losanges, tout, alternatives), et un panneau de filtres permet de trier par booster, rareté, possession ou type. On peut aussi pincer pour passer de 3 à 5 colonnes, ou tout cocher d'un coup avec le bouton « + ».
 
-### Statistiques
+L'écran des comptes gère un compte principal et autant de secondaires qu'on veut. Pour chaque secondaire, on voit les cartes qu'il a et que le principal n'a pas, et un écran les détaille set par set. Ouvrir un set depuis cet écran montre ces mêmes cartes ; le panneau de filtres permet d'afficher toutes les cartes du compte, et de séparer celles qu'il est le seul à posséder de celles qu'il partage avec un autre compte. La liste se trie et se filtre par extension.
 
 Les statistiques donnent la progression globale et par série, et surtout une liste de boosters à ouvrir en priorité. Le classement se fait sur le nombre moyen de cartes manquantes qu'une ouverture rapporte, calculé avec les taux de tirage du jeu.
 
