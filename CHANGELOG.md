@@ -4,14 +4,24 @@ Toutes les évolutions notables de Cartodex sont consignées ici. Le format suit
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-02
+
 ### Ajouté
-- Écran des paramètres qui regroupe les comptes TCG Pocket, la synchronisation du référentiel, la synchronisation cloud, le compte cloud et la langue.
+- Écran des paramètres qui regroupe les comptes TCG Pocket, l'affichage des cartes, la synchronisation du référentiel, la synchronisation cloud, le compte cloud et la langue.
+- Réglage de l'affichage des cartes : une carte non débloquée peut montrer son numéro au lieu de l'illustration grisée, et une carte possédée seulement par un compte secondaire peut garder sa moitié basse ou sa moitié haute en couleur, ou être entièrement grisée. Chaque choix est prévisualisé sur une carte d'exemple.
+- Filtre « cartes uniques » : les cartes qu'un compte secondaire est le seul à posséder, dans le profil du compte et dans le détail d'un set.
 - « Mot de passe oublié ? » sur l'écran de connexion, qui envoie un lien de réinitialisation par email.
 - « Changer le mot de passe » dans les paramètres, directement dans l'app, et « Définir un mot de passe » pour qu'un compte créé avec Google puisse aussi se connecter par email.
 - Suppression du compte cloud depuis les paramètres, avec ses données Firestore, et en option la collection du téléphone.
 
 ### Modifié
 - L'AppBar de l'accueil ne garde que les statistiques et les paramètres : les boutons comptes, référentiel, cloud et langue sont passés dans les paramètres.
+- Avec le filtre Σ, la barre de progression d'une série est coupée en une partie losange et une partie étoile, sur l'accueil comme dans les statistiques. Chaque partie passe au vert quand le compte principal a toute la famille.
+- Les images d'un set sont préchargées par lots dès son ouverture, et les caches disque et mémoire ont été agrandis : les cartes déjà vues s'affichent sans nouveau téléchargement.
+- La CI utilise la version de Flutter écrite dans `pubspec.yaml` plutôt que la dernière stable.
+
+### Corrigé
+- Les illustrations de Nidoran♀ et Nidoran♂ ne se chargeaient pas (mauvais nom de fichier sur pocketcards.net).
 
 ## [1.0.0] - 2026-11-10
 
@@ -47,5 +57,6 @@ Première version publique.
 - Projet iOS compilable (iOS 15 minimum), vérifié par la CI mais pas encore testé sur appareil.
 - Tests unitaires du domaine, des use cases et des Blocs, et CI GitHub Actions (analyse, tests, builds Android et iOS).
 
-[Unreleased]: https://github.com/mpaitier/cartodex/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/mpaitier/cartodex/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/mpaitier/cartodex/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/mpaitier/cartodex/releases/tag/v1.0.0
