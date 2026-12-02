@@ -4,6 +4,9 @@ Toutes les évolutions notables de Cartodex sont consignées ici. Le format suit
 
 ## [Unreleased]
 
+### Modifié
+- Un set ouvert depuis le profil d'un compte secondaire n'affiche plus par défaut que les cartes que le compte principal n'a pas. Le panneau de filtres propose « En plus du principal » ou « Toutes ses cartes », puis toutes, uniques ou partagées avec un autre compte. Le choix « Partagées » existe aussi dans le sous-filtre des comptes secondaires.
+
 ## [1.1.0] - 2026-12-02
 
 ### Ajouté

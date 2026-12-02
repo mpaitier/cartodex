@@ -674,6 +674,15 @@
   "@filterSectionOwnership": {
     "description": "Rubrique du panneau de filtres."
   },
+  "filterSectionOwnerCards": "Cartes de {accountName}",
+  "@filterSectionOwnerCards": {
+    "description": "Rubrique du panneau de filtres d'un set ouvert depuis le profil d'un compte secondaire.",
+    "placeholders": {
+      "accountName": {
+        "type": "String"
+      }
+    }
+  },
   "filterSectionType": "Type",
   "@filterSectionType": {
     "description": "Rubrique du panneau de filtres."
@@ -685,6 +694,15 @@
   "ownerFilterBanner": "Cartes possédées par {accountName}",
   "@ownerFilterBanner": {
     "description": "Bandeau du détail d'un set restreint à un compte secondaire.",
+    "placeholders": {
+      "accountName": {
+        "type": "String"
+      }
+    }
+  },
+  "ownerExtrasFilterBanner": "Cartes de {accountName} absentes du principal",
+  "@ownerExtrasFilterBanner": {
+    "description": "Bandeau du détail d'un set restreint aux cartes d'un compte secondaire que le compte principal n'a pas.",
     "placeholders": {
       "accountName": {
         "type": "String"
@@ -711,6 +729,27 @@
         "type": "int"
       }
     }
+  },
+  "sharedCardsFilter": "Partagées ({count})",
+  "@sharedCardsFilter": {
+    "description": "Puce du détail d'un set qui n'affiche que les cartes du compte suivi qu'un autre compte possède aussi, avec leur nombre.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedCardsTooltip": "Cartes qu'un autre compte possède aussi",
+  "@sharedCardsTooltip": {
+    "description": "Info-bulle de la puce des cartes partagées."
+  },
+  "ownerCardsScopeExtras": "En plus du principal",
+  "@ownerCardsScopeExtras": {
+    "description": "Set ouvert depuis un compte secondaire : seulement les cartes que le compte principal n'a pas."
+  },
+  "ownerCardsScopeAll": "Toutes ses cartes",
+  "@ownerCardsScopeAll": {
+    "description": "Set ouvert depuis un compte secondaire : toutes les cartes de ce compte."
   },
   "noSecondaryAccountTitle": "Aucun compte secondaire",
   "@noSecondaryAccountTitle": {
