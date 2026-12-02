@@ -179,5 +179,8 @@
   "priorityBoostersSubtitle": "Ranked by the average number of missing cards per opening, based on the game's pull rates.",
   "priorityBoostersAllComplete": "All synced boosters are complete 🎉",
   "priorityBoostersSeriesComplete": "All boosters in this series are complete 🎉",
-  "expectedNewCards": "{count, plural, other{≈ {value} new cards per opening}}"
+  "expectedNewCards": "{count, plural, other{≈ {value} new cards per opening}}",
+  "packPointCostPoints": "{points} pts to complete",
+  "packPointCostBoosters": "{count, plural, one{≈ {value} booster} other{≈ {value} boosters}}",
+  "packPointCostTooltip": "Price of the missing cards in the pack point shop, at 5 points per booster opened. Cards already on a secondary account are left out: you can get them through a trade."
 }

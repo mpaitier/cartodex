@@ -22,6 +22,7 @@ import '../widgets/card_grid_density.dart';
 import '../widgets/card_grid_pager.dart';
 import '../widgets/card_images_preloader.dart';
 import '../widgets/owner_filter_banner.dart';
+import '../widgets/pack_point_cost_banner.dart';
 import '../widgets/pinch_gesture_detector.dart';
 import '../widgets/secondary_account_picker_dialog.dart';
 import '../widgets/set_detail_filter_action.dart';
@@ -43,6 +44,10 @@ import '../widgets/set_progress_summary.dart';
 /// deux doigts change la densité de la grille : les doigts qui se
 /// rapprochent passent de 3 à 5 colonnes (sans nom ni rareté sous les
 /// cartes), les doigts qui s'écartent reviennent à 3.
+///
+/// Sous la barre du haut, un bandeau ([PackPointCostBanner]) donne le
+/// coût en points de booster des cartes manquantes du volet affiché,
+/// sauf pour les sets promo, absents de la boutique.
 ///
 /// Toutes les illustrations du set sont préchargées dès l'ouverture,
 /// par vagues ([CardImagesPreloader]), en commençant par celles du
@@ -209,6 +214,11 @@ class _SetDetailViewState extends State<_SetDetailView> {
                   accountName: ownerName,
                   extrasOnly: _bannerShowsExtras(state),
                 ),
+              if (_showsPackPointCost(state))
+                PackPointCostBanner(
+                  cost: state.missingPackPointCostForGroup(_activeGroup),
+                  isFiltered: state.hasContentFilters,
+                ),
               Expanded(child: _buildBody(context, state)),
             ],
           ),
@@ -227,6 +237,13 @@ class _SetDetailViewState extends State<_SetDetailView> {
         : state.effectiveOwnerCardsScope;
     return scope == OwnerCardsScope.extras;
   }
+
+  /// Vrai quand le bandeau de coût en points de booster a un sens :
+  /// cartes chargées, et set vendu dans la boutique (les promos n'y
+  /// sont pas). Le bandeau se masque aussi de lui-même quand il ne
+  /// manque plus rien.
+  bool _showsPackPointCost(SetDetailState state) =>
+      state.status == SetDetailStatus.loaded && !widget.set.isPromo;
 
   /// `null` tant que les cartes ne sont pas chargées, pour laisser
   /// `AppScaffold` retomber sur le simple nom du set le temps du

@@ -3,7 +3,9 @@ import 'package:equatable/equatable.dart';
 import '../../../core/constants/card_rarities.dart';
 import '../../../domain/entities/account.dart';
 import '../../../domain/entities/card_kind.dart';
+import '../../../domain/entities/pack_point_cost.dart';
 import '../../../domain/entities/pokemon_card.dart';
+import '../../../domain/services/pack_point_cost_calculator.dart';
 import 'owner_cards_scope.dart';
 import 'ownership_filter.dart';
 import 'sharing_filter.dart';
@@ -516,6 +518,31 @@ class SetDetailState extends Equatable {
     final extra = _progressCards
         .where((c) => _isAlternative(c) && secondaryOnly.contains(c.id));
     return alternativeOwned + extra.length;
+  }
+
+  /// Coût en points de booster des cartes du volet [group] que
+  /// personne ne possède encore, pour `PackPointCostBanner`.
+  ///
+  /// Porte sur les mêmes cartes que le compteur de la barre du haut
+  /// ([_progressCards]) : suit les filtres de booster, de rareté et de
+  /// type, mais pas le filtre de possession ni la restriction à un
+  /// compte. Une carte possédée seulement par un compte secondaire
+  /// n'est pas comptée : elle s'obtient par un échange entre comptes,
+  /// pas dans la boutique.
+  ///
+  /// Ne sait pas si le set est une promo (absente de la boutique) :
+  /// c'est l'écran qui masque alors le bandeau.
+  PackPointCost missingPackPointCostForGroup(CardGroupFilter group) {
+    final primaryIds = primaryOwnedCardIds;
+    final secondaryIds = secondaryOwnedCardIds;
+    final missing = _progressCards.where((card) {
+      if (group == CardGroupFilter.diamond && !_isBase(card)) return false;
+      if (group == CardGroupFilter.nonDiamond && !_isAlternative(card)) {
+        return false;
+      }
+      return !primaryIds.contains(card.id) && !secondaryIds.contains(card.id);
+    });
+    return const PackPointCostCalculator().compute(missing);
   }
 
   static bool _isBase(PokemonCard card) => CardRarity.isBase(card.rarity);

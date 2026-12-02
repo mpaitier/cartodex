@@ -878,5 +878,30 @@
         "type": "String"
       }
     }
+  },
+  "packPointCostPoints": "{points} pts pour compléter",
+  "@packPointCostPoints": {
+    "description": "Coût en points de booster des cartes manquantes du volet affiché (bandeau du détail d'un set). points est le nombre déjà formaté (ex: « 12 450 »).",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "packPointCostBoosters": "{count, plural, one{≈ {value} booster} other{≈ {value} boosters}}",
+  "@packPointCostBoosters": {
+    "description": "Nombre de boosters à ouvrir pour gagner ces points (5 points par booster). count sert au choix du pluriel, value est le nombre déjà formaté.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "packPointCostTooltip": "Prix des cartes manquantes dans la boutique de points de booster, à raison de 5 points par booster ouvert. Les cartes déjà sur un compte secondaire ne sont pas comptées : elles s'obtiennent par échange.",
+  "@packPointCostTooltip": {
+    "description": "Explication affichée au tap sur le bandeau de coût en points de booster."
   }
 }

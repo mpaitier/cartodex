@@ -4,6 +4,9 @@ Toutes les évolutions notables de Cartodex sont consignées ici. Le format suit
 
 ## [Unreleased]
 
+### Ajouté
+- Coût en points de booster dans le détail d'un set : un bandeau sous la barre du haut donne le prix des cartes manquantes du volet affiché dans la boutique du jeu, et le nombre de boosters à ouvrir pour gagner ces points. Il suit les filtres de booster, de rareté et de type. Les cartes déjà sur un compte secondaire ne comptent pas, et les sets promo n'ont pas de bandeau.
+
 ### Modifié
 - Un set ouvert depuis le profil d'un compte secondaire n'affiche plus par défaut que les cartes que le compte principal n'a pas. Le panneau de filtres propose « En plus du principal » ou « Toutes ses cartes », puis toutes, uniques ou partagées avec un autre compte. Le choix « Partagées » existe aussi dans le sous-filtre des comptes secondaires.
 
