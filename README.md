@@ -42,7 +42,7 @@ Un tap coche une carte pour le compte principal et un double-tap ouvre le choix 
 
 ### Comptes
 
-Dans le détail d'un set, un tap coche une carte pour le compte principal et un double-tap ouvre le choix d'un compte secondaire. L'illustration change selon la possession : en couleur pour le principal, coupée en diagonale avec une moitié grisée quand seul un secondaire l'a, grisée quand personne ne l'a. Ces deux rendus se règlent dans les paramètres : une carte non débloquée peut afficher son numéro au lieu de l'illustration, et une carte d'un compte secondaire peut garder sa moitié haute ou basse en couleur, ou être entièrement grisée si les cartes non débloquées affichent leur numéro. Chaque choix est prévisualisé sur une carte d'exemple (Milotic ex). Trois volets se suivent au swipe (losanges, tout, alternatives), et un panneau de filtres permet de trier par booster, rareté, possession ou type. On peut aussi pincer pour passer de 3 à 5 colonnes, ou tout cocher d'un coup avec le bouton « + ».
+Dans le détail d'un set, un tap coche une carte pour le compte principal et un double-tap ouvre le choix d'un compte secondaire. L'illustration change selon la possession : en couleur pour le principal, coupée en diagonale avec une moitié grisée quand seul un secondaire l'a, grisée quand personne ne l'a. Ces deux rendus se règlent dans les paramètres : une carte non débloquée peut afficher son numéro au lieu de l'illustration, et une carte d'un compte secondaire peut garder sa moitié haute ou basse en couleur, ou être entièrement grisée si les cartes non débloquées affichent leur numéro. Chaque choix est prévisualisé sur une carte d'exemple (Milotic ex). Trois volets se suivent au swipe (losanges, tout, alternatives), et un panneau de filtres permet de trier par booster, rareté, possession ou type. On peut aussi pincer pour passer de 3 à 5 colonnes, ou tout cocher d'un coup avec le bouton « + ». Sous la barre du haut, un bandeau indique combien de points de booster coûteraient les cartes manquantes du volet affiché dans la boutique du jeu, et combien de boosters il faut ouvrir pour les gagner. Un tap sur le bandeau détaille le calcul rareté par rareté. Le bandeau se masque depuis les paramètres.
 
 L'écran des comptes gère un compte principal et autant de secondaires qu'on veut. Pour chaque secondaire, on voit les cartes qu'il a et que le principal n'a pas, et un écran les détaille set par set. Ouvrir un set depuis cet écran montre ces mêmes cartes ; le panneau de filtres permet d'afficher toutes les cartes du compte, et de séparer celles qu'il est le seul à posséder de celles qu'il partage avec un autre compte. La liste se trie et se filtre par extension.
 
@@ -118,7 +118,7 @@ lib/
 ├── domain/
 │   ├── entities/              # PokemonCard, CardSet, Account, CollectionStats, SyncQuota…
 │   ├── repositories/          # Les cinq interfaces : cartes, comptes, auth, cloud, réglages
-│   ├── services/              # Règles pures : espérance par booster, taux de tirage, limite de synchro
+│   ├── services/              # Règles pures : espérance par booster, coût en points de booster, taux de tirage, limite de synchro
 │   └── usecases/              # Un fichier par action
 ├── data/
 │   ├── datasources/           # Drift et réglages en local, client HTTP du catalogue
@@ -167,6 +167,8 @@ Une carte est « de base » si sa rareté est un losange. Tout le reste compte c
 Dans « X (+Y) / Z », une carte que plusieurs secondaires possèdent ne compte qu'une fois dans Y, et pas du tout si le principal l'a déjà. X + Y ne dépasse donc jamais Z. Le vert ne s'affiche que quand le principal a tout à lui seul.
 
 Pour les boosters prioritaires, `BoosterExpectedValue` estime combien de cartes manquantes une ouverture rapporte en moyenne. Seul le compte principal compte dans ce calcul, puisque les cartes des secondaires ne le rendent pas moins utile pour lui. La progression d'un set côté boosters est l'union de ses boosters, pour qu'une carte présente dans deux boosters ne soit pas comptée deux fois. Les sets promo ne sont jamais recommandés. Si les taux de tirage manquent, les boosters passent en fin de liste, du moins avancé au plus avancé.
+
+Le coût en points de booster s'appuie sur le barème de la boutique du jeu, saisi à la main dans `PackPointPrices` (de 35 points pour un losange à 2 500 pour une couronne), à raison de 5 points par booster ouvert. `PackPointCostCalculator` additionne le prix des cartes que personne ne possède : une carte déjà présente sur un compte secondaire s'obtient par un échange, pas dans la boutique. Les sets promo n'y sont pas vendus, le bandeau ne s'affiche donc pas pour eux.
 
 À la synchronisation du catalogue, le nombre de cartes d'un set est recalculé à partir des cartes reçues, parce que la source l'oublie parfois (c'est le cas de « Promo B »). Les cartes sont lues sur la branche `main` du référentiel, avec un repli sur la version npm figée en 2.x si GitHub ne répond pas ou si le format du fichier change.
 
@@ -230,7 +232,7 @@ La police Inter est fournie dans `tool/store_screenshots/fonts/` (licence SIL OF
 
 ## Tests
 
-Les tests couvrent tout ce qui n'est pas de l'interface : les règles du domaine (progression, raretés, espérance par booster, limite de synchro), les use cases (`GetCollectionStats`, `GetSetsProgress`, `SyncWithCloud`, `GetSyncQuota`), les modèles, les utilitaires et les états des Blocs. Les repositories sont remplacés par des faux en mémoire (`test/helpers/fake_repositories.dart`), donc aucun test ne touche à Drift, à Firebase ou au réseau.
+Les tests couvrent tout ce qui n'est pas de l'interface : les règles du domaine (progression, raretés, espérance par booster, coût en points de booster, limite de synchro), les use cases (`GetCollectionStats`, `GetSetsProgress`, `SyncWithCloud`, `GetSyncQuota`), les modèles, les utilitaires et les états des Blocs. Les repositories sont remplacés par des faux en mémoire (`test/helpers/fake_repositories.dart`), donc aucun test ne touche à Drift, à Firebase ou au réseau.
 
 ```
 flutter pub get

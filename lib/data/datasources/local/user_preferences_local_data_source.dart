@@ -35,6 +35,12 @@ abstract class UserPreferencesLocalDataSource {
 
   Future<void> saveSecondaryCardStyle(String value);
 
+  /// Affichage du bandeau de coût en points de booster dans le détail
+  /// d'un set, ou `null` s'il n'a jamais été enregistré.
+  Future<bool?> getShowPackPointCost();
+
+  Future<void> saveShowPackPointCost(bool value);
+
   /// Dates des synchronisations cloud de [userId], au format ISO 8601,
   /// ou `null` si aucune n'a jamais été enregistrée.
   Future<List<String>?> getSyncHistory(String userId);
@@ -59,6 +65,10 @@ class UserPreferencesLocalDataSourceImpl
   /// jamais les renommer.
   static const String _unownedCardStyleKey = 'unowned_card_style';
   static const String _secondaryCardStyleKey = 'secondary_card_style';
+
+  /// Clé de l'affichage du bandeau de coût en points de booster. Même
+  /// règle : ne jamais la renommer.
+  static const String _showPackPointCostKey = 'show_pack_point_cost';
 
   /// Préfixe de la clé de l'historique des synchronisations, suivi de
   /// l'identifiant du compte applicatif : chaque compte connecté sur
@@ -143,6 +153,28 @@ class UserPreferencesLocalDataSourceImpl
     } on Exception catch (e) {
       throw CacheException(
         "Échec de l'enregistrement du style des cartes secondaires : $e",
+      );
+    }
+  }
+
+  @override
+  Future<bool?> getShowPackPointCost() async {
+    try {
+      return await _preferences.getBool(_showPackPointCostKey);
+    } on Exception catch (e) {
+      throw CacheException(
+        "Échec de la lecture de l'affichage du coût en points : $e",
+      );
+    }
+  }
+
+  @override
+  Future<void> saveShowPackPointCost(bool value) async {
+    try {
+      await _preferences.setBool(_showPackPointCostKey, value);
+    } on Exception catch (e) {
+      throw CacheException(
+        "Échec de l'enregistrement de l'affichage du coût en points : $e",
       );
     }
   }

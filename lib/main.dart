@@ -7,6 +7,7 @@ import 'core/images/memory_image_cache_config.dart';
 import 'firebase_options.dart';
 import 'presentation/card_display/bloc/card_display_style_cubit.dart';
 import 'presentation/language/bloc/language_cubit.dart';
+import 'presentation/pack_point_cost/bloc/pack_point_cost_visibility_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,5 +27,8 @@ Future<void> main() async {
   // Même chose pour le style des cartes : la grille d'un set ne doit
   // pas changer de rendu juste après son ouverture.
   await di.sl<CardDisplayStyleCubit>().load();
+  // Et pour le bandeau de coût en points de booster, qui ne doit pas
+  // apparaître puis disparaître à l'ouverture d'un set.
+  await di.sl<PackPointCostVisibilityCubit>().load();
   runApp(const CartodexApp());
 }

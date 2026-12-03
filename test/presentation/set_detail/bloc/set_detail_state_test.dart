@@ -1,6 +1,8 @@
+import 'package:cartodex/core/constants/card_rarities.dart';
 import 'package:cartodex/domain/entities/account.dart';
 import 'package:cartodex/domain/entities/card_category.dart';
 import 'package:cartodex/domain/entities/card_kind.dart';
+import 'package:cartodex/domain/entities/pack_point_cost_line.dart';
 import 'package:cartodex/domain/entities/pokemon_card.dart';
 import 'package:cartodex/presentation/set_detail/bloc/owner_cards_scope.dart';
 import 'package:cartodex/presentation/set_detail/bloc/ownership_filter.dart';
@@ -341,6 +343,103 @@ void main() {
       expect(_ids(state.visibleCards), ['A1-3']);
       expect(state.sharedCardCount, 1);
       expect(state.uniqueCardCount, 1);
+    });
+  });
+
+  group('SetDetailState.missingPackPointCostForGroup', () {
+    PokemonCard card(String number, String rarity) => PokemonCard(
+          id: 'A1-$number',
+          localId: number,
+          name: 'Carte $number',
+          category: CardCategory.pokemon,
+          setId: 'A1',
+          setName: 'Genetic Apex',
+          rarity: rarity,
+          types: const ['grass'],
+          packs: const ['Mewtwo'],
+        );
+
+    final shopCards = [
+      card('1', 'C'), // principal
+      card('2', 'U'), // secondaire seulement
+      card('3', 'R'), // manquante : 150
+      card('4', 'AR'), // manquante : 400
+      card('5', 'UR'), // manquante : 2500
+    ];
+
+    SetDetailState stateWith({
+      Set<CardRarity> rarities = const {},
+      OwnershipFilter ownership = OwnershipFilter.all,
+    }) {
+      return SetDetailState(
+        cards: shopCards,
+        accounts: [
+          Account(
+            id: 'main',
+            name: 'Principal',
+            gameAccountId: '0000',
+            isPrimary: true,
+            createdAt: DateTime(2026),
+          ),
+          Account(
+            id: 'alt',
+            name: 'Secondaire',
+            gameAccountId: '0001',
+            isPrimary: false,
+            createdAt: DateTime(2026),
+          ),
+        ],
+        ownershipByAccountId: const {
+          'main': {'A1-1'},
+          'alt': {'A1-2'},
+        },
+        selectedRarities: rarities,
+        ownershipFilter: ownership,
+      );
+    }
+
+    test('ne compte que les cartes que personne ne possède', () {
+      final cost = stateWith().missingPackPointCostForGroup(
+        CardGroupFilter.all,
+      );
+      expect(cost.points, 3050);
+      expect(cost.cardCount, 3);
+    });
+
+    test('suit le volet affiché', () {
+      final state = stateWith();
+      final diamond =
+          state.missingPackPointCostForGroup(CardGroupFilter.diamond);
+      expect(diamond.points, 150);
+      expect(diamond.cardCount, 1);
+      final nonDiamond =
+          state.missingPackPointCostForGroup(CardGroupFilter.nonDiamond);
+      expect(nonDiamond.points, 2900);
+      expect(nonDiamond.cardCount, 2);
+    });
+
+    test('suit le filtre de rareté', () {
+      final state = stateWith(
+        rarities: {const CardRarity(RarityGroup.crown, 1)},
+      );
+      expect(
+        state.missingPackPointCostForGroup(CardGroupFilter.all).lines,
+        [
+          const PackPointCostLine(
+            rarity: CardRarity(RarityGroup.crown, 1),
+            unitPrice: 2500,
+            count: 1,
+          ),
+        ],
+      );
+    });
+
+    test('ignore le filtre de possession', () {
+      final state = stateWith(ownership: OwnershipFilter.primary);
+      expect(
+        state.missingPackPointCostForGroup(CardGroupFilter.all).points,
+        3050,
+      );
     });
   });
 }

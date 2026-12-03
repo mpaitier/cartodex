@@ -39,6 +39,15 @@ abstract class UserPreferencesRepository {
   /// Enregistre [style] comme réglages d'affichage des cartes.
   Future<Either<Failure, void>> saveCardDisplayStyle(CardDisplayStyle style);
 
+  /// Vrai si le bandeau de coût en points de booster est affiché dans
+  /// le détail d'un set. Jamais `null` : vaut `true` tant que
+  /// l'utilisateur ne l'a pas masqué.
+  Future<Either<Failure, bool>> getShowPackPointCost();
+
+  /// Enregistre l'affichage ([show] vrai) ou le masquage du bandeau de
+  /// coût en points de booster.
+  Future<Either<Failure, void>> saveShowPackPointCost(bool show);
+
   /// Dates des synchronisations cloud réussies du compte applicatif
   /// [userId] sur cet appareil (voir `SyncRateLimit`). Liste vide si
   /// aucune n'a été enregistrée ; une date illisible est ignorée.
