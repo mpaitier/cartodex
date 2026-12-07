@@ -50,11 +50,10 @@ class CardSet extends Equatable {
   /// synchronisation.
   final String seriesId;
 
-  /// Url du logo du set (sans extension, ajoutée par
-  /// `CardSetGridItem`), reconstruite depuis pocketcards.net à
-  /// partir du nom du set — voir `CardSetModel.fromJson`. Ne reste
-  /// `null` que pour un set relu depuis une base locale antérieure
-  /// à ce champ, ou en l'absence de nom exploitable.
+  /// Url complète du logo du set, prise sur Pokémon GO Hub d'après le
+  /// code du set — voir `CardSetModel.fromJson` et
+  /// `PokemonGoHubImages`. `null` pour un set que la table de logos ne
+  /// connaît pas encore.
   final String? logoUrl;
 
   /// Nombre de cartes "officielles" du set (hors variantes), quand

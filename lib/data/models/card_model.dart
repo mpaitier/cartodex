@@ -1,5 +1,4 @@
-import '../../core/constants/app_constants.dart';
-import '../../core/utils/pocket_cards_image_slug.dart';
+import '../../core/images/dot_gg_card_images.dart';
 import '../../domain/entities/card_category.dart';
 import '../../domain/entities/pokemon_card.dart';
 
@@ -68,23 +67,11 @@ class CardModel extends PokemonCard {
       // Renseigné par le repository (voir CardRepositoryImpl.syncCardCatalog),
       // qui dispose déjà des noms de sets au moment du groupement par set.
       setName: '',
-      // `pokemon-tcg-pocket-database` ne fournit qu'un nom de
-      // fichier, pas une URL exploitable, et TCGdex n'héberge pas
-      // les images TCG Pocket (voir AppConstants.pocketCardsImageBaseUrl
-      // pour l'historique complet). L'URL est reconstruite ici à
-      // partir du nom de la carte (voir [PocketCardsImageSlug]) et
-      // du numéro sur 3 chiffres, seul format observé sur
-      // pocketcards.net. [PocketCardsImageSlug.fromCardName] vérifie
-      // d'abord une table de correctifs manuels avant la conversion
-      // générique, pour les quelques cartes dont le nom brut du
-      // référentiel distant contient une erreur de saisie (voir sa
-      // documentation). Le code de set passe lui aussi par
-      // [PocketCardsImageSlug.fromSetCode], le site abrégeant les
-      // promos ("PROMO-B" → "pb").
-      imageUrl: '${AppConstants.pocketCardsImageBaseUrl}/'
-          '${PocketCardsImageSlug.fromCardName(id, name)}-'
-          '${PocketCardsImageSlug.fromSetCode(setId)}-'
-          '${number.padLeft(3, '0')}.webp',
+      // Le référentiel ne donne qu'un nom de fichier interne au jeu,
+      // pas une URL : l'illustration vient de ptcgpocket.gg, qui nomme
+      // ses fichiers d'après le code de set et le numéro (voir
+      // [DotGgCardImages]).
+      imageUrl: DotGgCardImages.cardUrl(setId, number),
       rarity: json['rarity'] as String?,
       hp: hp,
       types: element == null || element.isEmpty ? const [] : [element],

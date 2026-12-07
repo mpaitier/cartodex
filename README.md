@@ -176,7 +176,7 @@ La synchronisation cloud ne retire jamais une carte : une carte cochée d'un cô
 
 La limite de 4 synchronisations sur 24 heures est vérifiée par `SyncRateLimit` avant toute lecture du cloud. Une synchronisation qui échoue ne compte pas. L'historique reste sur le téléphone : réinstaller l'app ou changer l'heure permet de la contourner, mais ce n'est pas son but, elle sert à éviter qu'un bug ou un doigt trop pressé lance des synchros en boucle.
 
-Le référentiel ne donne pas d'URL d'images. `PocketCardsImageSlug` les reconstruit à partir des noms, sur le modèle de [pocketcards.net](https://pocketcards.net), en se basant sur des exemples observés puisque le site n'a pas d'API. Il gère les noms collés (« Teal MaskOgerpon »), les formes régionales (« Galarianzigzagoon »), les chiffres en fin de nom (« Porygon2 »), et garde une table de correctifs pour le reste. En debug, chaque image introuvable est signalée dans la console.
+Le référentiel ne donne pas d'URL d'images, elles viennent donc de deux sites. Les illustrations de cartes sont prises sur [ptcgpocket.gg](https://ptcgpocket.gg/cards/), qui nomme ses fichiers d'après le code de set et le numéro (`A2a-023.webp`) : `DotGgCardImages` n'a besoin que de ces deux valeurs. Les logos de sets, les icônes de boosters et les logos d'éléments viennent de [Pokémon GO Hub](https://pocket.pokemongohub.net/en). Ce site nomme ses fichiers sans règle commune (`LOGO_expansion_A1_en_US.webp`, `megarising.webp`, `rots-booster.webp`…), alors `PokemonGoHubImages` les liste un par un, indexés par code de set. En debug, chaque image introuvable est signalée dans la console.
 
 ## Lancer le projet
 
@@ -260,14 +260,14 @@ Seul Android est testé et distribué. iOS compile sans avoir été essayé, et 
 
 Le fichier `cards.fr.json` du référentiel ne traduit pour l'instant qu'une petite partie des cartes (environ 90, surtout des promos, au 10/11/2026), et rien des dernières extensions. Le reste s'affiche en anglais, et les noms se complèteront tout seuls quand la source sera enrichie. Les noms de sets sont encore en anglais.
 
-Certaines images restent introuvables quand un nom ne suit pas la convention du site (le logo de « Special Pack First Partners », par exemple). La tuile affiche alors le numéro de la carte ou une icône, et le cas se corrige dans les tables de `PocketCardsImageSlug`.
+Une nouvelle extension n'a ni logo ni icône de booster tant qu'elle n'est pas ajoutée aux tables de `PokemonGoHubImages` : une icône générique s'affiche à la place. Les boosters promo n'ont pas d'image sur le site et gardent eux aussi cette icône.
 
 Les messages d'erreur qui viennent de la couche data (connexion, stockage, réseau) sont toujours en français, même quand l'app est en anglais. Le champ `isPrimary` n'est pas réconcilié entre appareils, et la colonne `illustrator` reste vide parce que la source ne la fournit pas. Il n'y a pas encore de tests de widgets ni de tests d'intégration.
 
 ## Pour la suite
 
-J'aimerais une version web, plus pratique pour cocher des cartes depuis un ordinateur. La configuration Firebase est prête, mais Drift sur le web demande SQLite compilé en WebAssembly, la connexion Google y fonctionne autrement, et il faudra vérifier que pocketcards.net accepte qu'on charge ses images depuis un autre domaine. Viendront aussi des erreurs typées pour traduire les messages restants, et les noms de sets en français, que `sets.json` fournit déjà.
+J'aimerais une version web, plus pratique pour cocher des cartes depuis un ordinateur. La configuration Firebase est prête, mais Drift sur le web demande SQLite compilé en WebAssembly, la connexion Google y fonctionne autrement, et il faudra vérifier que ptcgpocket.gg et Pokémon GO Hub acceptent qu'on charge leurs images depuis un autre domaine. Viendront aussi des erreurs typées pour traduire les messages restants, et les noms de sets en français, que `sets.json` fournit déjà.
 
 ## Licence
 
-Le code est sous licence [MIT](LICENSE). Pokémon et Pokémon TCG Pocket sont des marques de leurs propriétaires respectifs. Ce projet personnel n'est ni affilié à The Pokémon Company, Nintendo, Creatures ou GAME FREAK, ni approuvé par eux. Les données de cartes viennent de [pokemon-tcg-pocket-database](https://github.com/flibustier/pokemon-tcg-pocket-database) et les images de [pocketcards.net](https://pocketcards.net).
+Le code est sous licence [MIT](LICENSE). Pokémon et Pokémon TCG Pocket sont des marques de leurs propriétaires respectifs. Ce projet personnel n'est ni affilié à The Pokémon Company, Nintendo, Creatures ou GAME FREAK, ni approuvé par eux. Les données de cartes viennent de [pokemon-tcg-pocket-database](https://github.com/flibustier/pokemon-tcg-pocket-database) les illustrations de cartes de [ptcgpocket.gg](https://ptcgpocket.gg/cards/), et les logos et icônes de [Pokémon GO Hub](https://pocket.pokemongohub.net/en).

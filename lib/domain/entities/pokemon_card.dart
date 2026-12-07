@@ -32,8 +32,7 @@ class PokemonCard extends Equatable {
   final String localId;
 
   /// Nom anglais, tel que publié par le référentiel. Toujours renseigné,
-  /// et seul utilisé pour retrouver l'illustration de la carte (les
-  /// noms de fichier de pocketcards.net partent du nom anglais).
+  /// et affiché quand aucun nom français n'est disponible.
   final String name;
 
   /// Nom français, ou `null` quand le référentiel n'en fournit pas (ou
@@ -50,6 +49,8 @@ class PokemonCard extends Equatable {
   /// systématique à l'affichage (liste de cartes, recherche...).
   final String setName;
 
+  /// URL de l'illustration, construite d'après [setId] et le numéro de
+  /// la carte (voir `DotGgCardImages`).
   final String? imageUrl;
 
   /// Code de rareté brut renvoyé par la source (ex: "C", "RR",
