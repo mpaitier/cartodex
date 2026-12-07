@@ -5,6 +5,7 @@ Toutes les évolutions notables de Cartodex sont consignées ici. Le format suit
 ## [Unreleased]
 
 ### Ajouté
+- Détail d'une carte, ouvert par un appui long dans la grille d'un set : le logo du set, le nom de la carte, son numéro et sa rareté dans la barre du haut, l'illustration en grand, qu'un tap agrandit presque en plein écran (pincer pour zoomer), et la liste des comptes avec, pour chacun, s'il possède la carte.
 - Coût en points de booster dans le détail d'un set : un bandeau sous la barre du haut donne le prix des cartes manquantes du volet affiché dans la boutique du jeu, et le nombre de boosters à ouvrir pour gagner ces points. Il suit les filtres de booster, de rareté et de type. Un tap sur le bandeau détaille le calcul rareté par rareté (prix unitaire × nombre de cartes). Les cartes déjà sur un compte secondaire ne comptent pas, et les sets promo n'ont pas de bandeau. Un réglage des paramètres permet de le masquer.
 
 ### Modifié
