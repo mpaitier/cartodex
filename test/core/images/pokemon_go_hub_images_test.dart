@@ -64,4 +64,11 @@ void main() {
       );
     });
   });
+
+  test('PokemonGoHubImages.elementIconUrl', () {
+    expect(
+      PokemonGoHubImages.elementIconUrl('grass'),
+      '$base/icons/eng-grass.webp',
+    );
+  });
 }

@@ -1,5 +1,5 @@
-/// URLs des logos de set et icônes de booster, hébergés par Pokémon GO
-/// Hub (https://pocket.pokemongohub.net/en).
+/// URLs des logos de set, icônes de booster et logos d'élément,
+/// hébergés par Pokémon GO Hub (https://pocket.pokemongohub.net/en).
 ///
 /// Le site n'applique aucune règle commune à ses fichiers : selon le
 /// set, le logo s'appelle `LOGO_expansion_A1_en_US.webp`,
@@ -17,6 +17,7 @@ abstract final class PokemonGoHubImages {
   static const String _baseUrl = 'https://pocket.pokemongohub.net/tcg-pocket';
   static const String _setsUrl = '$_baseUrl/sets';
   static const String _boostersUrl = '$_baseUrl/boosters';
+  static const String _iconsUrl = '$_baseUrl/icons';
 
   /// Logo de chaque set, par code de set.
   static const Map<String, String> _setLogoFiles = {
@@ -119,4 +120,10 @@ abstract final class PokemonGoHubImages {
     final file = multiFile ?? _singleBoosterFiles[setId];
     return file == null ? null : '$_boostersUrl/$file';
   }
+
+  /// Le logo de l'élément [elementName] ("grass", "fire"...). Le site
+  /// nomme ces fichiers `eng-<élément>.webp`, avec les mêmes noms
+  /// d'élément que le référentiel.
+  static String elementIconUrl(String elementName) =>
+      '$_iconsUrl/eng-$elementName.webp';
 }
