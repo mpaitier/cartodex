@@ -23,24 +23,21 @@ abstract class AppConstants {
   static const String pocketDatabaseGithubBaseUrl =
       'https://cdn.jsdelivr.net/gh/flibustier/pokemon-tcg-pocket-database@main/dist';
 
-  /// Images de cartes, hébergées par pocketcards.net (voir
-  /// [PocketCardsImageSlug][../utils/pocket_cards_image_slug.dart]
-  /// pour la conversion nom → slug de fichier).
-  static const String pocketCardsImageBaseUrl =
-      'https://pocketcards.net/images/cards';
-
   /// Carte d'exemple de l'aperçu des styles d'affichage, dans les
   /// paramètres (voir `CardStylePreview`) : Milotic ex, B3b n° 86.
   /// URL écrite en dur plutôt que reconstruite depuis le référentiel :
-  /// l'aperçu s'affiche même avant la première synchronisation.
+  /// l'aperçu s'affiche même avant la première synchronisation. Même
+  /// source que les autres cartes (voir `DotGgCardImages`).
   static const String cardStylePreviewImageUrl =
-      '$pocketCardsImageBaseUrl/milotic-ex-b3b-086.webp';
+      'https://static.dotgg.gg/pokepocket/card/B3b-086.webp';
 
   /// Numéro de la carte d'exemple, affiché par l'aperçu du style
   /// « Numéro ».
   static const String cardStylePreviewNumber = '086';
 
-  /// Logos de set, même source.
+  /// Logos de set, hébergés par pocketcards.net (voir
+  /// [PocketCardsImageSlug][../utils/pocket_cards_image_slug.dart]
+  /// pour la conversion nom → slug de fichier).
   static const String pocketCardsSetImageBaseUrl =
       'https://pocketcards.net/images/sets';
 

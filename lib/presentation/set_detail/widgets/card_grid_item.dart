@@ -141,11 +141,11 @@ class CardGridItem extends StatelessWidget {
 
 /// Illustration de la carte, centrée sans être recadrée
 /// (`BoxFit.contain`, quelle que soit la proportion de l'image
-/// renvoyée par pocketcards.net). [imageUrl] est reconstruit à
-/// partir de la convention de nommage du site (voir
-/// `CardModel.fromJson` et `PocketCardsImageSlug`), sans certitude
-/// absolue sur son exactitude pour chaque carte : si le chargement
-/// échoue, ou tant qu'aucune URL n'est disponible, retombe sur le
+/// renvoyée par ptcgpocket.gg). [imageUrl] est construit à partir du
+/// code de set et du numéro (voir `CardModel.fromJson` et
+/// `DotGgCardImages`) : si le chargement échoue (carte que le site
+/// n'a pas encore publiée, par exemple), ou tant qu'aucune URL n'est
+/// disponible, retombe sur le
 /// numéro de la carte affiché en grand ([CardNumberPlaceholder])
 /// plutôt qu'une icône générique identique pour toutes les cartes.
 /// Le fond est plus marqué quand la carte est possédée.

@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/error/exceptions.dart';
+import '../../../core/images/dot_gg_card_images.dart';
 import '../../../domain/entities/card_category.dart';
 import '../../../domain/entities/pack_variant_pull_rates.dart';
 import '../../../domain/entities/slot_pull_rates.dart';
@@ -310,7 +311,10 @@ class CardLocalDataSourceImpl implements CardLocalDataSource {
       category: CardCategory.fromName(row.category),
       setId: row.setId,
       setName: row.setName,
-      imageUrl: row.imageUrl,
+      // Recalculé plutôt que relu : une base remplie avec une ancienne
+      // source d'images n'attend pas la prochaine synchronisation pour
+      // changer d'URL.
+      imageUrl: DotGgCardImages.cardUrl(row.setId, row.localId),
       rarity: row.rarity,
       hp: row.hp,
       types: row.types.isEmpty ? const [] : row.types.split(','),

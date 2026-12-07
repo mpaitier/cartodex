@@ -1,5 +1,4 @@
 import 'package:cartodex/core/utils/pocket_cards_image_slug.dart';
-import 'package:cartodex/data/models/card_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -113,44 +112,6 @@ void main() {
           'Ruler of the Skies',
         ),
         'ruler-of-the-skies',
-      );
-    });
-  });
-
-  group('CardModel.fromJson imageUrl', () {
-    test('carte au nom accentué', () {
-      final card = CardModel.fromJson({
-        'set': 'A2b',
-        'number': 70,
-        'name': 'Pokémon Center Lady',
-      });
-      expect(
-        card.imageUrl,
-        'https://pocketcards.net/images/cards/pokemon-center-lady-a2b-070.webp',
-      );
-    });
-
-    test('carte promo', () {
-      final card = CardModel.fromJson({
-        'set': 'PROMO-B',
-        'number': 8,
-        'name': 'Psyduck',
-      });
-      expect(
-        card.imageUrl,
-        'https://pocketcards.net/images/cards/psyduck-pb-008.webp',
-      );
-    });
-
-    test('carte de set classique inchangée', () {
-      final card = CardModel.fromJson({
-        'set': 'A1',
-        'number': 1,
-        'name': 'Bulbasaur',
-      });
-      expect(
-        card.imageUrl,
-        'https://pocketcards.net/images/cards/bulbasaur-a1-001.webp',
       );
     });
   });
