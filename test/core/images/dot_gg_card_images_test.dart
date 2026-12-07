@@ -35,6 +35,21 @@ void main() {
         'https://static.dotgg.gg/pokepocket/card/PROMO-B-001.webp',
       );
     });
+
+    test('Mew de Premiers Partenaires renumérotés', () {
+      expect(
+        DotGgCardImages.cardUrl('SP1', '-1'),
+        'https://static.dotgg.gg/pokepocket/card/SP1-028.webp',
+      );
+      expect(
+        DotGgCardImages.cardUrl('SP1', '-2'),
+        'https://static.dotgg.gg/pokepocket/card/SP1-029.webp',
+      );
+      expect(
+        DotGgCardImages.cardUrl('SP1', '-3'),
+        'https://static.dotgg.gg/pokepocket/card/SP1-030.webp',
+      );
+    });
   });
 
   group('CardModel.fromJson imageUrl', () {
