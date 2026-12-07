@@ -39,6 +39,7 @@ class CardGridPager extends StatefulWidget {
     required this.secondaryOwnedCardIds,
     required this.onTap,
     required this.onDoubleTap,
+    required this.onLongPress,
     this.density = CardGridDensity.comfortable,
     this.initialGroup = CardGroupFilter.all,
     this.onPageChanged,
@@ -50,6 +51,10 @@ class CardGridPager extends StatefulWidget {
   final Set<String> secondaryOwnedCardIds;
   final ValueChanged<String> onTap;
   final ValueChanged<String> onDoubleTap;
+
+  /// Appui long sur une carte, transmis tel quel aux trois grilles.
+  final ValueChanged<PokemonCard> onLongPress;
+
   final CardGridDensity density;
 
   /// Volet affiché à l'ouverture. Ignoré ensuite : c'est le swipe
@@ -129,6 +134,7 @@ class _CardGridPagerState extends State<CardGridPager> {
       density: widget.density,
       onTap: widget.onTap,
       onDoubleTap: widget.onDoubleTap,
+      onLongPress: widget.onLongPress,
     );
   }
 }

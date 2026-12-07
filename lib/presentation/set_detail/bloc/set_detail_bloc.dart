@@ -21,7 +21,10 @@ import 'sharing_filter.dart';
 /// un compte secondaire précis (voir
 /// [SecondaryAccountPickerDialog][../widgets/secondary_account_picker_dialog.dart]) ;
 /// le bouton "+" (après confirmation) en bascule plusieurs à la fois
-/// pour le compte principal (voir [BulkCardsMarkedOwned]).
+/// pour le compte principal (voir [BulkCardsMarkedOwned]). Au retour
+/// du détail d'une carte, où chaque compte peut être coché ou
+/// décoché, [CardOwnershipReloaded] relit la possession de cette
+/// carte.
 ///
 /// L'écran peut être ouvert restreint aux cartes d'un compte (voir
 /// `SetDetailStarted.ownerFilterAccountId`) : la restriction est
@@ -57,6 +60,7 @@ class SetDetailBloc extends Bloc<SetDetailEvent, SetDetailState> {
     on<SetDetailStarted>(_onStarted);
     on<CardOwnershipToggled>(_onCardOwnershipToggled);
     on<SecondaryOwnershipToggled>(_onSecondaryOwnershipToggled);
+    on<CardOwnershipReloaded>(_onCardOwnershipReloaded);
     on<BulkCardsMarkedOwned>(_onBulkCardsMarkedOwned);
     on<PackFilterChanged>(_onPackFilterChanged);
     on<RarityFilterChanged>(_onRarityFilterChanged);
@@ -196,6 +200,44 @@ class SetDetailBloc extends Bloc<SetDetailEvent, SetDetailState> {
       ),
       (_) {},
     );
+  }
+
+  /// Relit en base, pour chaque compte, s'il possède [event.cardId],
+  /// et met à jour cette seule carte dans l'état. Pas de mise à jour
+  /// optimiste ici : l'écriture a déjà eu lieu dans le détail de la
+  /// carte. Sans changement, l'état reste égal au précédent et la
+  /// grille ne se reconstruit pas.
+  Future<void> _onCardOwnershipReloaded(
+    CardOwnershipReloaded event,
+    Emitter<SetDetailState> emit,
+  ) async {
+    if (state.status != SetDetailStatus.loaded) return;
+
+    final refreshedMap =
+        Map<String, Set<String>>.from(state.ownershipByAccountId);
+    for (final account in state.accounts) {
+      final ownedResult = await _getOwnedCardIds(
+        GetOwnedCardIdsParams(accountId: account.id),
+      );
+      final ownedFailure = ownedResult.fold((f) => f, (_) => null);
+      if (ownedFailure != null) {
+        emit(state.copyWith(errorMessage: ownedFailure.message));
+        return;
+      }
+      final ownsCard = ownedResult
+          .getOrElse(() => const <String>{})
+          .contains(event.cardId);
+      final ids = Set<String>.from(
+        refreshedMap[account.id] ?? const <String>{},
+      );
+      if (ownsCard) {
+        ids.add(event.cardId);
+      } else {
+        ids.remove(event.cardId);
+      }
+      refreshedMap[account.id] = ids;
+    }
+    emit(state.copyWith(ownershipByAccountId: refreshedMap));
   }
 
   /// Marque [event.cardIds] comme possédées par le compte principal,

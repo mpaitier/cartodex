@@ -25,6 +25,7 @@ class CardGrid extends StatelessWidget {
     required this.secondaryOwnedCardIds,
     required this.onTap,
     required this.onDoubleTap,
+    required this.onLongPress,
     this.density = CardGridDensity.comfortable,
     super.key,
   });
@@ -41,6 +42,11 @@ class CardGrid extends StatelessWidget {
 
   final ValueChanged<String> onTap;
   final ValueChanged<String> onDoubleTap;
+
+  /// Appui long sur une carte : reçoit la carte entière, pas seulement
+  /// son id, pour que son détail s'affiche sans rien relire.
+  final ValueChanged<PokemonCard> onLongPress;
+
   final CardGridDensity density;
 
   @override
@@ -65,6 +71,7 @@ class CardGrid extends StatelessWidget {
           compact: density.isCompact,
           onTap: () => onTap(card.id),
           onDoubleTap: () => onDoubleTap(card.id),
+          onLongPress: () => onLongPress(card),
         );
       },
     );

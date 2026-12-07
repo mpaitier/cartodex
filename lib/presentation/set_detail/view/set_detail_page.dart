@@ -7,7 +7,9 @@ import '../../../core/widgets/app_error_view.dart';
 import '../../../core/widgets/app_loading_indicator.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../domain/entities/card_set.dart';
+import '../../../domain/entities/pokemon_card.dart';
 import '../../../l10n/l10n.dart';
+import '../../card_detail/view/card_detail_page.dart';
 import '../../pack_point_cost/bloc/pack_point_cost_visibility_cubit.dart';
 import '../../rarity_scope/bloc/rarity_scope_card_group.dart';
 import '../../rarity_scope/bloc/rarity_scope_cubit.dart';
@@ -60,7 +62,8 @@ import '../widgets/set_progress_summary.dart';
 /// Le tap simple bascule la possession pour le compte principal ; le
 /// double-tap ouvre un popup pour choisir un compte secondaire ; le
 /// bouton d'ajout, tout à droite de la barre du haut, ajoute d'un coup
-/// toutes les cartes actuellement affichées au compte principal.
+/// toutes les cartes actuellement affichées au compte principal. Un
+/// appui long ouvre le détail de la carte ([CardDetailPage]).
 ///
 /// Quand [ownerFilterAccountId] est fourni (ouverture depuis le
 /// profil d'un compte secondaire), seules les cartes de ce compte sont
@@ -327,6 +330,7 @@ class _SetDetailViewState extends State<_SetDetailView> {
         onTap: (cardId) =>
             context.read<SetDetailBloc>().add(CardOwnershipToggled(cardId)),
         onDoubleTap: (cardId) => _onCardDoubleTap(context, state, cardId),
+        onLongPress: (card) => _openCardDetail(context, card),
         onPageChanged: (group) => _onPagerPageChanged(context, state, group),
       ),
     );
@@ -410,6 +414,20 @@ class _SetDetailViewState extends State<_SetDetailView> {
     if (confirmed != true) return;
 
     bloc.add(BulkCardsMarkedOwned(visibleCards.map((c) => c.id).toList()));
+  }
+
+  /// Appui long sur une carte : ouvre son détail, avec le set de
+  /// l'écran pour l'en-tête (logo). La possession a pu y changer pour
+  /// n'importe quel compte : au retour, elle est relue pour cette
+  /// carte ([CardOwnershipReloaded]).
+  Future<void> _openCardDetail(BuildContext context, PokemonCard card) async {
+    final bloc = context.read<SetDetailBloc>();
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => CardDetailPage(card: card, set: widget.set),
+      ),
+    );
+    bloc.add(CardOwnershipReloaded(card.id));
   }
 
   void _onCardDoubleTap(
