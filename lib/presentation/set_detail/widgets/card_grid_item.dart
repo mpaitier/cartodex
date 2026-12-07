@@ -37,7 +37,8 @@ import '../../card_display/widgets/card_ownership_filter.dart';
 ///
 /// Composant purement visuel, sans connaissance du Bloc parent :
 /// le tap simple (compte principal) remonte via [onTap], le
-/// double-tap (choix d'un compte secondaire) via [onDoubleTap].
+/// double-tap (choix d'un compte secondaire) via [onDoubleTap], et
+/// l'appui long (ouverture du détail de la carte) via [onLongPress].
 class CardGridItem extends StatelessWidget {
   const CardGridItem({
     required this.card,
@@ -45,6 +46,7 @@ class CardGridItem extends StatelessWidget {
     required this.ownedBySecondary,
     required this.onTap,
     required this.onDoubleTap,
+    required this.onLongPress,
     this.displayStyle = CardDisplayStyle.defaults,
     this.compact = false,
     super.key,
@@ -55,6 +57,9 @@ class CardGridItem extends StatelessWidget {
   final bool ownedBySecondary;
   final VoidCallback onTap;
   final VoidCallback onDoubleTap;
+
+  /// Appui long : ouvre le détail de la carte (`CardDetailPage`).
+  final VoidCallback onLongPress;
 
   /// Rendu des cartes non possédées et des cartes « secondaire
   /// seulement ».
@@ -79,6 +84,7 @@ class CardGridItem extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         onDoubleTap: onDoubleTap,
+        onLongPress: onLongPress,
         child: Stack(
           children: [
             Column(

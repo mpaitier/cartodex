@@ -30,4 +30,19 @@ abstract final class CardImageProvider {
       width: decodeWidth,
     );
   }
+
+  /// La même illustration à sa taille d'origine, pour l'écran de
+  /// détail d'une carte et son agrandissement, où la version réduite
+  /// de [of] serait floue.
+  ///
+  /// Le fichier vient du même cache disque que la grille : une carte
+  /// déjà vue ne se retélécharge pas, elle est seulement décodée une
+  /// seconde fois en grand. Le détail et l'agrandissement passent tous
+  /// les deux par ici, pour partager ce décodage.
+  static ImageProvider fullSize(String url) {
+    return CachedNetworkImageProvider(
+      url,
+      cacheManager: AppImageCacheManager.instance,
+    );
+  }
 }

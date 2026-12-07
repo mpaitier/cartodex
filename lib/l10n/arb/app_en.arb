@@ -189,5 +189,13 @@
   "packPointCostAmount": "{points} pts",
   "packPointCostTotal": "Total",
   "packPointCostSettingTitle": "Pack point cost",
-  "packPointCostSettingSubtitle": "Banner under a set's title"
+  "packPointCostSettingSubtitle": "Banner under a set's title",
+  "cardDetailEnlargeArt": "Enlarge the artwork",
+  "cardDetailOwnersTitle": "Accounts",
+  "cardDetailOwnersCount": "{owned} of {total}",
+  "cardDetailPrimaryAccount": "Main account",
+  "cardDetailSecondaryAccount": "Secondary account",
+  "cardDetailOwned": "Owned",
+  "cardDetailNotOwned": "Not owned",
+  "cardDetailNoAccount": "No TCG Pocket account yet."
 }

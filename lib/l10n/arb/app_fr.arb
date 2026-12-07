@@ -944,5 +944,45 @@
   "packPointCostSettingSubtitle": "Bandeau sous le titre d'un set",
   "@packPointCostSettingSubtitle": {
     "description": "Précision sous le réglage du bandeau de coût en points de booster."
+  },
+  "cardDetailEnlargeArt": "Agrandir l'illustration",
+  "@cardDetailEnlargeArt": {
+    "description": "Libellé d'accessibilité de l'illustration du détail d'une carte, qu'un tap agrandit."
+  },
+  "cardDetailOwnersTitle": "Comptes",
+  "@cardDetailOwnersTitle": {
+    "description": "Titre de la section qui liste les comptes et leur possession de la carte (détail d'une carte)."
+  },
+  "cardDetailOwnersCount": "{owned} sur {total}",
+  "@cardDetailOwnersCount": {
+    "description": "Nombre de comptes qui ont la carte sur le nombre total de comptes (détail d'une carte).",
+    "placeholders": {
+      "owned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "cardDetailPrimaryAccount": "Compte principal",
+  "@cardDetailPrimaryAccount": {
+    "description": "Rôle affiché sous le nom du compte principal (détail d'une carte)."
+  },
+  "cardDetailSecondaryAccount": "Compte secondaire",
+  "@cardDetailSecondaryAccount": {
+    "description": "Rôle affiché sous le nom d'un compte secondaire (détail d'une carte)."
+  },
+  "cardDetailOwned": "Possédée",
+  "@cardDetailOwned": {
+    "description": "Le compte possède la carte (détail d'une carte)."
+  },
+  "cardDetailNotOwned": "Non possédée",
+  "@cardDetailNotOwned": {
+    "description": "Le compte ne possède pas la carte (détail d'une carte)."
+  },
+  "cardDetailNoAccount": "Aucun compte TCG Pocket pour l'instant.",
+  "@cardDetailNoAccount": {
+    "description": "Message de la section des comptes quand aucun compte n'existe (détail d'une carte)."
   }
 }

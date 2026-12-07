@@ -28,6 +28,7 @@ import '../../domain/usecases/get_accounts.dart';
 import '../../domain/usecases/get_accounts_sort_option.dart';
 import '../../domain/usecases/get_app_language.dart';
 import '../../domain/usecases/get_card_display_style.dart';
+import '../../domain/usecases/get_card_ownership.dart';
 import '../../domain/usecases/get_cards.dart';
 import '../../domain/usecases/get_cards_by_set.dart';
 import '../../domain/usecases/get_collection_stats.dart';
@@ -55,6 +56,7 @@ import '../../domain/usecases/watch_auth_state.dart';
 import '../../presentation/account_extras/bloc/account_extras_bloc.dart';
 import '../../presentation/accounts/bloc/accounts_bloc.dart';
 import '../../presentation/auth/bloc/auth_bloc.dart';
+import '../../presentation/card_detail/bloc/card_detail_cubit.dart';
 import '../../presentation/card_display/bloc/card_display_style_cubit.dart';
 import '../../presentation/card_sets/bloc/card_sets_bloc.dart';
 import '../../presentation/delete_account/bloc/delete_account_cubit.dart';
@@ -168,6 +170,12 @@ Future<void> init() async {
       accountRepository: sl(),
     ),
   );
+  sl.registerLazySingleton(
+    () => GetCardOwnership(
+      cardRepository: sl(),
+      accountRepository: sl(),
+    ),
+  );
   sl.registerLazySingleton(() => WatchAuthState(sl()));
   sl.registerLazySingleton(() => SignInWithEmail(sl()));
   sl.registerLazySingleton(() => SignUpWithEmail(sl()));
@@ -215,6 +223,10 @@ Future<void> init() async {
       setCardOwned: sl(),
       getAccounts: sl(),
     ),
+  );
+  // Une instance par écran de détail d'une carte.
+  sl.registerFactory(
+    () => CardDetailCubit(getCardOwnership: sl()),
   );
   sl.registerFactory(
     () => AccountsBloc(
