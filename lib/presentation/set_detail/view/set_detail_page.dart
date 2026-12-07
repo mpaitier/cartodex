@@ -417,13 +417,17 @@ class _SetDetailViewState extends State<_SetDetailView> {
   }
 
   /// Appui long sur une carte : ouvre son détail, avec le set de
-  /// l'écran pour l'en-tête (logo).
-  void _openCardDetail(BuildContext context, PokemonCard card) {
-    Navigator.of(context).push(
+  /// l'écran pour l'en-tête (logo). La possession a pu y changer pour
+  /// n'importe quel compte : au retour, elle est relue pour cette
+  /// carte ([CardOwnershipReloaded]).
+  Future<void> _openCardDetail(BuildContext context, PokemonCard card) async {
+    final bloc = context.read<SetDetailBloc>();
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => CardDetailPage(card: card, set: widget.set),
       ),
     );
+    bloc.add(CardOwnershipReloaded(card.id));
   }
 
   void _onCardDoubleTap(

@@ -66,6 +66,18 @@ class SecondaryOwnershipToggled extends SetDetailEvent {
   List<Object?> get props => [cardId, accountId];
 }
 
+/// Déclenché au retour du détail d'une carte (`CardDetailPage`), où
+/// la possession de [cardId] a pu changer pour n'importe quel compte :
+/// relit cette possession en base pour mettre la grille à jour.
+class CardOwnershipReloaded extends SetDetailEvent {
+  const CardOwnershipReloaded(this.cardId);
+
+  final String cardId;
+
+  @override
+  List<Object?> get props => [cardId];
+}
+
 /// Déclenché par le bouton "+" de l'écran (après confirmation) :
 /// marque toutes les cartes de [cardIds] comme possédées par le
 /// compte principal, en une seule fois. [cardIds] dépend du volet

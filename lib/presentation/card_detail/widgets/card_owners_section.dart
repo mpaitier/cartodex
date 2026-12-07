@@ -11,16 +11,22 @@ import 'card_owners_header.dart';
 ///
 /// Suit [state] : rond de chargement, erreur avec « Réessayer »
 /// ([onRetry]), message quand aucun compte n'existe encore, ou la
-/// liste. Composant purement visuel, sans connaissance du Cubit.
+/// liste. Un tap sur un compte remonte son id via [onToggle].
+/// Composant purement visuel, sans connaissance du Cubit.
 class CardOwnersSection extends StatelessWidget {
   const CardOwnersSection({
     required this.state,
     required this.onRetry,
+    required this.onToggle,
     super.key,
   });
 
   final CardDetailState state;
   final VoidCallback onRetry;
+
+  /// Tap sur un compte : reçoit l'id du compte dont la possession
+  /// doit basculer.
+  final ValueChanged<String> onToggle;
 
   bool get _showsCount =>
       state.status == CardDetailStatus.loaded && state.ownerships.isNotEmpty;
@@ -66,7 +72,10 @@ class CardOwnersSection extends StatelessWidget {
     return Column(
       children: [
         for (final ownership in state.ownerships)
-          CardOwnerTile(ownership: ownership),
+          CardOwnerTile(
+            ownership: ownership,
+            onTap: () => onToggle(ownership.account.id),
+          ),
       ],
     );
   }

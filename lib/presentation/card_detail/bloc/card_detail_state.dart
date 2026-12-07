@@ -32,6 +32,10 @@ class CardDetailState extends Equatable {
   /// Un élément par compte, principal en tête.
   final List<CardAccountOwnership> ownerships;
 
+  /// Message d'erreur. Avec [CardDetailStatus.failure], la lecture a
+  /// échoué et remplace la liste. Avec [CardDetailStatus.loaded], c'est
+  /// un basculement de possession qui a échoué : la liste reste
+  /// affichée et le message part en SnackBar.
   final String? errorMessage;
 
   bool get isLoading =>
@@ -40,6 +44,20 @@ class CardDetailState extends Equatable {
   /// Nombre de comptes qui possèdent la carte.
   int get ownerCount =>
       ownerships.where((ownership) => ownership.ownsCard).length;
+
+  /// Copie de l'état. [errorMessage] n'est jamais repris : sans
+  /// valeur passée, il repart à `null`.
+  CardDetailState copyWith({
+    CardDetailStatus? status,
+    List<CardAccountOwnership>? ownerships,
+    String? errorMessage,
+  }) {
+    return CardDetailState(
+      status: status ?? this.status,
+      ownerships: ownerships ?? this.ownerships,
+      errorMessage: errorMessage,
+    );
+  }
 
   @override
   List<Object?> get props => [status, ownerships, errorMessage];

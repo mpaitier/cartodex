@@ -9,12 +9,18 @@ import 'card_owner_badge.dart';
 /// (principal ou secondaire) et, à droite, « Possédée » ou « Non
 /// possédée ».
 ///
-/// Purement informative : la possession se modifie depuis la grille
-/// du set.
+/// Un tap sur la ligne bascule la possession de la carte pour ce
+/// compte ([onTap]). Composant purement visuel : la bascule elle-même
+/// est faite par le parent.
 class CardOwnerTile extends StatelessWidget {
-  const CardOwnerTile({required this.ownership, super.key});
+  const CardOwnerTile({
+    required this.ownership,
+    required this.onTap,
+    super.key,
+  });
 
   final CardAccountOwnership ownership;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +28,9 @@ class CardOwnerTile extends StatelessWidget {
     final theme = Theme.of(context);
     final account = ownership.account;
     return ListTile(
-      contentPadding: EdgeInsets.zero,
+      onTap: onTap,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       leading: CardOwnerBadge(
         isPrimary: account.isPrimary,
         ownsCard: ownership.ownsCard,

@@ -18,7 +18,9 @@ import '../widgets/card_owners_section.dart';
 /// ([CardDetailHeader]) avec le logo du set, le nom de la carte et son
 /// numéro avec sa rareté. Dessous, l'illustration en grand
 /// ([CardDetailArt]), qu'un tap ouvre presque en plein écran, puis les
-/// comptes qui possèdent la carte ([CardOwnersSection]).
+/// comptes qui possèdent la carte ([CardOwnersSection]). Un tap sur un
+/// compte bascule sa possession ; un échec d'écriture s'affiche en
+/// SnackBar.
 ///
 /// [card] et [set] sont passés tels quels par la grille, déjà chargés :
 /// l'en-tête et l'illustration s'affichent tout de suite, seule la
@@ -54,10 +56,21 @@ class _CardDetailView extends StatelessWidget {
         children: [
           CardDetailArt(card: card),
           const SizedBox(height: 24),
-          BlocBuilder<CardDetailCubit, CardDetailState>(
+          BlocConsumer<CardDetailCubit, CardDetailState>(
+            listenWhen: (previous, current) =>
+                current.status == CardDetailStatus.loaded &&
+                current.errorMessage != null &&
+                current.errorMessage != previous.errorMessage,
+            listener: (context, state) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(state.errorMessage!)),
+              );
+            },
             builder: (context, state) => CardOwnersSection(
               state: state,
               onRetry: () => context.read<CardDetailCubit>().load(card.id),
+              onToggle: (accountId) =>
+                  context.read<CardDetailCubit>().toggle(accountId),
             ),
           ),
         ],

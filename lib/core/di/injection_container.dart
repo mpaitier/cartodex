@@ -226,7 +226,10 @@ Future<void> init() async {
   );
   // Une instance par écran de détail d'une carte.
   sl.registerFactory(
-    () => CardDetailCubit(getCardOwnership: sl()),
+    () => CardDetailCubit(
+      getCardOwnership: sl(),
+      setCardOwned: sl(),
+    ),
   );
   sl.registerFactory(
     () => AccountsBloc(
