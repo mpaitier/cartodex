@@ -27,4 +27,41 @@ void main() {
       expect(PokemonGoHubImages.setLogoUrl('Z9'), isNull);
     });
   });
+
+  group('PokemonGoHubImages.boosterUrl', () {
+    test('booster unique, retrouvé par le code du set', () {
+      expect(
+        PokemonGoHubImages.boosterUrl('B4'),
+        '$base/boosters/rots-booster.webp',
+      );
+    });
+
+    test('un booster parmi plusieurs, retrouvé par son nom', () {
+      expect(
+        PokemonGoHubImages.boosterUrl('A1', packName: 'Mewtwo'),
+        '$base/boosters/genetic-apex-mewtwo.webp',
+      );
+      expect(
+        PokemonGoHubImages.boosterUrl(
+          'C1',
+          packName: 'Dual Fusion Mega Mewtwo X',
+        ),
+        '$base/boosters/dual-fusion-mega-mewtwo-x.webp',
+      );
+    });
+
+    test('nom de booster donné pour un set à booster unique', () {
+      expect(
+        PokemonGoHubImages.boosterUrl('SP1', packName: 'First Partners'),
+        '$base/boosters/first-partners.webp',
+      );
+    });
+
+    test('boosters promo sans image', () {
+      expect(
+        PokemonGoHubImages.boosterUrl('PROMO-A', packName: 'Vol. 1'),
+        isNull,
+      );
+    });
+  });
 }

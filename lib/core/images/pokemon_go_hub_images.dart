@@ -1,18 +1,22 @@
-/// URLs des logos de set, hébergés par Pokémon GO Hub
-/// (https://pocket.pokemongohub.net/en).
+/// URLs des logos de set et icônes de booster, hébergés par Pokémon GO
+/// Hub (https://pocket.pokemongohub.net/en).
 ///
 /// Le site n'applique aucune règle commune à ses fichiers : selon le
 /// set, le logo s'appelle `LOGO_expansion_A1_en_US.webp`,
-/// `megarising.webp` ou `paldean-wonders-logo.webp`. Plutôt que de
-/// deviner, chaque fichier est listé ici, relevé sur la page `/en/sets`
-/// du site le 07/12/2026.
+/// `megarising.webp` ou `paldean-wonders-logo.webp`, et le booster
+/// `rots-booster.webp` pour « Ruler of the Skies ». Plutôt que de
+/// deviner, chaque fichier est listé ici, relevé sur les pages
+/// `/en/sets` et `/en/boosters` du site le 07/12/2026.
 ///
-/// La table est indexée par code de set (`A1`, `B4b`...). Un set absent
-/// (nouvelle extension pas encore ajoutée) donne `null` : le widget
-/// affiche alors son icône de repli.
+/// Les tables sont indexées par code de set (`A1`, `B4b`...) et, pour
+/// un set à plusieurs boosters, par le nom du booster tel qu'écrit dans
+/// `sets.json`. Un set ou un booster absent (nouvelle extension pas
+/// encore ajoutée, boosters promo que le site n'illustre pas) donne
+/// `null` : les widgets affichent alors leur icône de repli.
 abstract final class PokemonGoHubImages {
   static const String _baseUrl = 'https://pocket.pokemongohub.net/tcg-pocket';
   static const String _setsUrl = '$_baseUrl/sets';
+  static const String _boostersUrl = '$_baseUrl/boosters';
 
   /// Logo de chaque set, par code de set.
   static const Map<String, String> _setLogoFiles = {
@@ -45,9 +49,74 @@ abstract final class PokemonGoHubImages {
     'SP1': 'first-partners-logo.webp',
   };
 
+  /// Icône du booster unique des sets qui n'en ont qu'un, par code de
+  /// set.
+  static const Map<String, String> _singleBoosterFiles = {
+    'A1a': 'mythical-island-mew-booster.webp',
+    'A2a': 'triumphant-light.webp',
+    'A2b': 'shining-revelry.webp',
+    'A3a': 'extradimensional-crisis.webp',
+    'A3b': 'eevee-grove-booster.webp',
+    'A4a': 'secluded-springs-booster.webp',
+    'A4b': 'deluxe-pack.webp',
+    'B1a': 'crimson-blaze.webp',
+    'B2': 'fantastical-parade.webp',
+    'B2a': 'paldean-wonders.webp',
+    'B2b': 'mega-shine.webp',
+    'B3': 'pulsing-aura-booster.webp',
+    'B3a': 'paradox-drive.webp',
+    'B3b': 'every-day-wonders-booster.webp',
+    'B4': 'rots-booster.webp',
+    'B4a': 'team-rockets-ambition-booster.webp',
+    'B4b': 'deluxe-pack-mega-booster.webp',
+    'SP1': 'first-partners.webp',
+  };
+
+  /// Icône de chaque booster des sets qui en ont plusieurs, par code de
+  /// set puis par nom de booster (celui de `sets.json`).
+  static const Map<String, Map<String, String>> _multiBoosterFiles = {
+    'A1': {
+      'Charizard': 'genetic-apex-charizard.webp',
+      'Mewtwo': 'genetic-apex-mewtwo.webp',
+      'Pikachu': 'genetic-apex-pikachu.webp',
+    },
+    'A2': {
+      'Dialga': 'dialga-booster.webp',
+      'Palkia': 'palkia-booster.webp',
+    },
+    'A3': {
+      'Lunala': 'lunala-booster.webp',
+      'Solgaleo': 'solgaleo-booster.webp',
+    },
+    'A4': {
+      'Ho-Oh': 'ho-oh-booster.webp',
+      'Lugia': 'lugia-booster.webp',
+    },
+    'B1': {
+      'Mega Altaria': 'mega-altaria.webp',
+      'Mega Blaziken': 'mega-blaziken.webp',
+      'Mega Gyarados': 'mega-gyarados.webp',
+    },
+    'C1': {
+      'Dual Fusion Mega Mewtwo X': 'dual-fusion-mega-mewtwo-x.webp',
+      'Dual Fusion Pikachu': 'dual-fusion-pikachu.webp',
+    },
+  };
+
   /// Le logo du set [setId], ou `null` s'il n'est pas répertorié.
   static String? setLogoUrl(String setId) {
     final file = _setLogoFiles[setId];
     return file == null ? null : '$_setsUrl/$file';
+  }
+
+  /// L'icône d'un booster du set [setId] : celle de [packName] pour un
+  /// set à plusieurs boosters, celle du booster unique du set quand
+  /// [packName] est `null` ou absent des boosters multiples. `null`
+  /// si rien n'est répertorié (boosters promo notamment).
+  static String? boosterUrl(String setId, {String? packName}) {
+    final multiFile =
+        packName == null ? null : _multiBoosterFiles[setId]?[packName];
+    final file = multiFile ?? _singleBoosterFiles[setId];
+    return file == null ? null : '$_boostersUrl/$file';
   }
 }

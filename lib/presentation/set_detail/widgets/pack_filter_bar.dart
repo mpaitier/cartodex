@@ -10,15 +10,16 @@ import 'pack_avatar.dart';
 /// filtres, les puces n'affichent pas de coche : la puce choisie se
 /// reconnaît à sa couleur.
 ///
-/// [setName] est nécessaire pour retrouver l'icône de chaque booster
-/// (voir [PackAvatar]), et pour retirer le nom de l'extension quand le
-/// référentiel l'a répété dans celui du booster (voir
+/// [setId] sert à retrouver l'icône de chaque booster (voir
+/// [PackAvatar]), et [setName] à retirer le nom de l'extension quand
+/// le référentiel l'a répété dans celui du booster (voir
 /// [PackDisplayName]).
 ///
 /// Se rend invisible quand le set n'a qu'un seul booster (ou
 /// aucun) : le filtre n'apporterait rien dans ce cas.
 class PackFilterBar extends StatelessWidget {
   const PackFilterBar({
+    required this.setId,
     required this.setName,
     required this.packs,
     required this.selectedPack,
@@ -26,6 +27,7 @@ class PackFilterBar extends StatelessWidget {
     super.key,
   });
 
+  final String setId;
   final String setName;
   final List<String> packs;
   final String? selectedPack;
@@ -51,7 +53,7 @@ class PackFilterBar extends StatelessWidget {
         }
         final pack = packs[index - 1];
         return ChoiceChip(
-          avatar: PackAvatar(setName: setName, packName: pack),
+          avatar: PackAvatar(setId: setId, packName: pack),
           label: Text(PackDisplayName.of(setName, pack)),
           selected: selectedPack == pack,
           showCheckmark: false,

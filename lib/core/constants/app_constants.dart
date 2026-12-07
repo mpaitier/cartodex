@@ -35,12 +35,6 @@ abstract class AppConstants {
   /// « Numéro ».
   static const String cardStylePreviewNumber = '086';
 
-  /// Icônes de booster, hébergées par pocketcards.net (voir
-  /// [PocketCardsImageSlug][../utils/pocket_cards_image_slug.dart]
-  /// pour la conversion nom → slug de fichier).
-  static const String pocketCardsBoosterImageBaseUrl =
-      'https://pocketcards.net/images/boosters';
-
   static const String databaseFileName = 'cartodex.sqlite';
 
   /// Longueur minimale d'un mot de passe, imposée par Firebase Auth.
