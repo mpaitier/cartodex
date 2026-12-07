@@ -35,13 +35,9 @@ abstract class AppConstants {
   /// « Numéro ».
   static const String cardStylePreviewNumber = '086';
 
-  /// Logos de set, hébergés par pocketcards.net (voir
+  /// Icônes de booster, hébergées par pocketcards.net (voir
   /// [PocketCardsImageSlug][../utils/pocket_cards_image_slug.dart]
   /// pour la conversion nom → slug de fichier).
-  static const String pocketCardsSetImageBaseUrl =
-      'https://pocketcards.net/images/sets';
-
-  /// Icônes de booster, même source.
   static const String pocketCardsBoosterImageBaseUrl =
       'https://pocketcards.net/images/boosters';
 

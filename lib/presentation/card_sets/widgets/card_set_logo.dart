@@ -7,14 +7,10 @@ import '../../../core/utils/app_logger.dart';
 /// Logo du set, avec repli sur une icône générique tant que [url]
 /// est `null` ou que le chargement échoue.
 ///
-/// [url] est reconstruit depuis pocketcards.net à partir du nom du
-/// set (voir `CardSetModel.fromJson` et `PocketCardsImageSlug`),
-/// sans le suffixe `.webp` — ajouté ici, comme pour les cartes,
-/// pour garder un seul endroit où l'extension de fichier est
-/// décidée. Les logs (voir [AppLogger]) restent en place : INFO au
-/// moment de la construction de l'URL, ERROR si le chargement
-/// échoue (utile pour repérer les noms de set à ponctuation
-/// inhabituelle que la conversion générique gère mal).
+/// [url] est l'adresse complète du logo sur Pokémon GO Hub (voir
+/// `CardSetModel.fromJson` et `PokemonGoHubImages`). Les logs (voir
+/// [AppLogger]) restent en place : INFO à l'affichage, ERROR si le
+/// chargement échoue, pour repérer un fichier renommé sur le site.
 class CardSetLogo extends StatelessWidget {
   const CardSetLogo({required this.url, super.key});
 
@@ -29,12 +25,11 @@ class CardSetLogo extends StatelessWidget {
         child: Icon(Icons.style_outlined),
       );
     }
-    final fullUrl = '$url.webp';
-    AppLogger.log('INFO', 'Logo de set : $fullUrl');
+    AppLogger.log('INFO', 'Logo de set : $url');
     return ColoredBox(
       color: Colors.black12,
       child: CachedNetworkImage(
-        imageUrl: fullUrl,
+        imageUrl: url,
         cacheManager: AppImageCacheManager.instance,
         fit: BoxFit.contain,
         placeholder: (context, _) => const Center(
