@@ -7,7 +7,8 @@ import 'card_owner_tile.dart';
 import 'card_owners_header.dart';
 
 /// Section « Comptes » du détail d'une carte : quels comptes possèdent
-/// la carte, un par ligne ([CardOwnerTile]), principal en tête.
+/// la carte, un par ligne ([CardOwnerTile]). Le principal est toujours
+/// en tête, suivi des secondaires qui ont la carte puis des autres.
 ///
 /// Suit [state] : rond de chargement, erreur avec « Réessayer »
 /// ([onRetry]), message quand aucun compte n'existe encore, ou la

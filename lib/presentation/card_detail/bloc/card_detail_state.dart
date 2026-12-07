@@ -29,7 +29,8 @@ class CardDetailState extends Equatable {
 
   final CardDetailStatus status;
 
-  /// Un élément par compte, principal en tête.
+  /// Un élément par compte, principal en tête, puis les secondaires
+  /// qui ont la carte, puis les autres (voir `GetCardOwnership`).
   final List<CardAccountOwnership> ownerships;
 
   /// Message d'erreur. Avec [CardDetailStatus.failure], la lecture a

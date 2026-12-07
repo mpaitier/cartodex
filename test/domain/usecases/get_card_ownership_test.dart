@@ -21,8 +21,8 @@ void main() {
     });
 
     test(
-        'un élément par compte, principal en tête, '
-        'avec la possession de la carte', () async {
+        'un élément par compte : principal en tête, puis les '
+        'secondaires qui ont la carte, puis les autres', () async {
       final second = testAccount('second');
       final primary = testAccount('main', isPrimary: true);
       final third = testAccount('third');
@@ -45,9 +45,39 @@ void main() {
         result.getOrElse(() => throw StateError('échec')),
         [
           CardAccountOwnership(account: primary, ownsCard: true),
-          CardAccountOwnership(account: second, ownsCard: false),
           CardAccountOwnership(account: third, ownsCard: true),
+          CardAccountOwnership(account: second, ownsCard: false),
         ],
+      );
+    });
+
+    test(
+        'le principal reste en tête même sans la carte, '
+        'et chaque groupe garde l’ordre de création', () async {
+      final primary = testAccount('main', isPrimary: true);
+      final b = testAccount('b');
+      final c = testAccount('c');
+      final d = testAccount('d');
+      final e = testAccount('e');
+      final useCase = GetCardOwnership(
+        cardRepository: FakeCardRepository(
+          ownedByAccountId: {
+            'c': {'A1-1'},
+            'e': {'A1-1'},
+          },
+        ),
+        accountRepository: FakeAccountRepository(
+          accounts: [b, c, primary, d, e],
+        ),
+      );
+
+      final result = await useCase(_params);
+
+      expect(
+        result
+            .getOrElse(() => throw StateError('échec'))
+            .map((ownership) => ownership.account.id),
+        ['main', 'c', 'e', 'b', 'd'],
       );
     });
 

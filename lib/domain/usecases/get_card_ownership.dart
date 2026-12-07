@@ -12,9 +12,11 @@ import '../usecase.dart';
 /// [GetCardOwnershipParams.cardId].
 ///
 /// Tous les comptes figurent dans la liste, même ceux qui n'ont pas la
-/// carte. Le compte principal vient en premier, puis les secondaires
-/// dans l'ordre renvoyé par le dépôt (ordre de création). Sans aucun
-/// compte, la liste est vide.
+/// carte. Ordre d'affichage : le compte principal toujours en premier,
+/// qu'il ait la carte ou non, puis les secondaires qui la possèdent,
+/// puis ceux qui ne l'ont pas. Dans chaque groupe, l'ordre renvoyé par
+/// le dépôt (ordre de création) est conservé. Sans aucun compte, la
+/// liste est vide.
 ///
 /// Lecture seule, uniquement depuis la base locale : utilisé par
 /// l'écran de détail d'une carte (`CardDetailCubit`).
@@ -39,7 +41,7 @@ class GetCardOwnership
     final accounts = accountsResult.getOrElse(() => const <Account>[]);
 
     final ownerships = <CardAccountOwnership>[];
-    for (final account in _primaryFirst(accounts)) {
+    for (final account in accounts) {
       final ownedResult = await _cardRepository.getOwnedCardIds(account.id);
       final ownedFailure = ownedResult.fold((f) => f, (_) => null);
       if (ownedFailure != null) return Left(ownedFailure);
@@ -51,15 +53,18 @@ class GetCardOwnership
         ),
       );
     }
-    return Right(ownerships);
+    return Right(_sorted(ownerships));
   }
 
-  /// [accounts] avec le compte principal en tête, les autres gardant
-  /// leur ordre d'origine.
-  List<Account> _primaryFirst(List<Account> accounts) {
+  /// [ownerships] dans l'ordre d'affichage : principal, puis
+  /// secondaires qui ont la carte, puis les autres. `where` garde
+  /// l'ordre d'origine dans chaque groupe.
+  List<CardAccountOwnership> _sorted(List<CardAccountOwnership> ownerships) {
+    bool isSecondary(CardAccountOwnership o) => !o.account.isPrimary;
     return [
-      ...accounts.where((account) => account.isPrimary),
-      ...accounts.where((account) => !account.isPrimary),
+      ...ownerships.where((o) => o.account.isPrimary),
+      ...ownerships.where((o) => isSecondary(o) && o.ownsCard),
+      ...ownerships.where((o) => isSecondary(o) && !o.ownsCard),
     ];
   }
 }

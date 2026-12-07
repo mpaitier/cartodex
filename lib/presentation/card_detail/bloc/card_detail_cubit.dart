@@ -12,8 +12,9 @@ import 'card_detail_state.dart';
 /// Le basculement est optimiste, comme dans la grille d'un set : la
 /// ligne change tout de suite, avant l'écriture en base. Si l'écriture
 /// échoue, la ligne revient en arrière et un message d'erreur est
-/// exposé. Les lignes gardent leur place : l'ordre n'est calculé qu'au
-/// chargement.
+/// exposé. Les lignes gardent leur place : le tri par possession
+/// (voir `GetCardOwnership`) n'est fait qu'au chargement, pour qu'un
+/// compte ne saute pas sous le doigt au moment du tap.
 ///
 /// La grille du set relit la possession de la carte au retour (voir
 /// `CardOwnershipReloaded`). Enregistré en `registerFactory`, une
