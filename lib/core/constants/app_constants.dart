@@ -12,14 +12,18 @@ abstract class AppConstants {
       'https://cdn.jsdelivr.net/npm/pokemon-tcg-pocket-database@2/dist';
 
   /// Même référentiel, lu directement sur la branche `main` de son
-  /// dépôt GitHub (toujours via jsDelivr). Utilisé seulement pour
-  /// `cards.extra.json`, seule source des cartes : la version publiée
-  /// sur npm (2.13.1) s'arrête à B1a pour ce fichier, alors que le
-  /// dépôt couvre toutes les extensions depuis le 02/11/2026. npm reste
-  /// le repli si GitHub ne répond pas ou si le format du fichier n'est
-  /// plus celui attendu (voir `CardRemoteDataSourceImpl.fetchAllCards`).
-  /// Une branche ne peut pas être figée sur une version majeure, d'où
-  /// ce contrôle de format côté data source.
+  /// dépôt GitHub (toujours via jsDelivr). Sert aux fichiers de cartes :
+  /// `cards.json` (liste complète), `cards.extra.json` (type, élément,
+  /// PV) et `cards.fr.json` (noms français). Le dépôt reçoit les
+  /// nouvelles extensions avant npm, mais `cards.extra.json` y est
+  /// complété plus tard que `cards.json` : à la sortie de C2, il n'en
+  /// contenait que 5 cartes sur 132. La liste des cartes vient donc
+  /// toujours de `cards.json`, et `cards.extra.json` ne fait que
+  /// l'enrichir. npm reste le repli si GitHub ne répond pas ou si le
+  /// format d'un fichier n'est plus celui attendu (voir
+  /// `CardRemoteDataSourceImpl.fetchAllCards`). Une branche ne peut pas
+  /// être figée sur une version majeure, d'où ce contrôle de format
+  /// côté data source.
   static const String pocketDatabaseGithubBaseUrl =
       'https://cdn.jsdelivr.net/gh/flibustier/pokemon-tcg-pocket-database@main/dist';
 
