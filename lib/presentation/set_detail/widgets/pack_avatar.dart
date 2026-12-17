@@ -2,43 +2,35 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/images/app_image_cache_manager.dart';
-import '../../../core/images/pokemon_go_hub_images.dart';
+import '../../../core/images/pokemon_tcg_exchange_images.dart';
 import '../../../core/utils/app_logger.dart';
 
 /// Icône ronde d'un booster (utilisée par
 /// [PackFilterBar][pack_filter_bar.dart] et par la liste des
 /// boosters prioritaires des statistiques).
 ///
-/// L'image vient de Pokémon GO Hub, retrouvée par code de set (voir
-/// [PokemonGoHubImages.boosterUrl]) :
-/// - set à plusieurs boosters : [packName] désigne le booster (ex:
-///   "A1" + "Mewtwo") ;
-/// - set à un seul booster : [packName] reste `null`, le code du set
-///   suffit.
+/// L'image vient de pokemon-tcg.exchange, retrouvée par le seul nom du
+/// booster [packName], tel qu'écrit dans `sets.json` (voir
+/// [PokemonTcgExchangeImages.boosterUrl]) : aucun nom n'est partagé
+/// entre deux sets.
 ///
-/// Affiche une icône générique quand aucune image n'est répertoriée
-/// (boosters promo, set trop récent pour la table) ou que le
-/// chargement échoue. Un échec de chargement est signalé par
-/// [AppLogger], signe qu'un fichier a été renommé sur le site.
+/// Affiche une icône générique pour un booster promo, que le site
+/// n'illustre pas, ou quand le chargement échoue. Un échec de
+/// chargement est signalé par [AppLogger].
 class PackAvatar extends StatelessWidget {
   const PackAvatar({
-    required this.setId,
-    this.packName,
+    required this.packName,
     this.radius = 12,
     super.key,
   });
 
-  final String setId;
-
-  /// `null` pour l'icône du booster unique d'un set à un seul
-  /// booster.
-  final String? packName;
+  final String packName;
 
   final double radius;
 
   @override
   Widget build(BuildContext context) {
-    final url = PokemonGoHubImages.boosterUrl(setId, packName: packName);
+    final url = PokemonTcgExchangeImages.boosterUrl(packName);
     return CircleAvatar(
       radius: radius,
       backgroundColor: Colors.black12,

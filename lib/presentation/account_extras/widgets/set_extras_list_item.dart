@@ -27,7 +27,7 @@ class SetExtrasListItem extends StatelessWidget {
       leading: SizedBox(
         width: 56,
         height: 40,
-        child: CardSetLogo(url: set.logoUrl),
+        child: CardSetLogo(setId: set.id),
       ),
       title: Text(set.name, maxLines: 1, overflow: TextOverflow.ellipsis),
       trailing: ExtraCountsLabel(

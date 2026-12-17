@@ -41,7 +41,7 @@ class ActiveSetFilterBanner extends StatelessWidget {
               SizedBox(
                 width: 40,
                 height: 28,
-                child: CardSetLogo(url: logos[i].logoUrl),
+                child: CardSetLogo(setId: logos[i].id),
               ),
             ],
             const SizedBox(width: 12),

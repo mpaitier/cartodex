@@ -74,14 +74,13 @@ class _SetBoosterBlock extends StatelessWidget {
   /// l'un de ses boosters.
   final VoidCallback onTap;
 
-  /// L'icône du booster unique d'un set à un seul booster (nommée
-  /// d'après le set seul, sans nom de booster). `null`
+  /// L'icône du booster unique d'un set à un seul booster. `null`
   /// pour un set à plusieurs boosters : chacun a alors sa propre
   /// ligne (avec icône) dans [_BoosterBracket], l'icône de l'un
   /// d'eux ne représenterait pas le set.
   Widget? get _singleBoosterAvatar {
     if (set.hasMultipleBoosters || set.boosters.isEmpty) return null;
-    return PackAvatar(setId: set.setId, radius: 10);
+    return PackAvatar(packName: set.boosters.single.packName, radius: 10);
   }
 
   /// L'espérance affichée sur la ligne du set : seulement pour un set
@@ -166,7 +165,6 @@ class _BoosterRow extends StatelessWidget {
       onTap: onTap,
       child: _ProgressRow(
         leading: PackAvatar(
-          setId: booster.setId,
           packName: booster.packName,
           radius: 10,
         ),

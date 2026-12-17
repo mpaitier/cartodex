@@ -147,9 +147,9 @@ class CardGridItem extends StatelessWidget {
 
 /// Illustration de la carte, centrée sans être recadrée
 /// (`BoxFit.contain`, quelle que soit la proportion de l'image
-/// renvoyée par ptcgpocket.gg). [imageUrl] est construit à partir du
-/// code de set et du numéro (voir `CardModel.fromJson` et
-/// `DotGgCardImages`) : si le chargement échoue (carte que le site
+/// renvoyée par pokemon-tcg.exchange). [imageUrl] est construit à
+/// partir du code de set et du numéro (voir `CardModel.fromJson` et
+/// `PokemonTcgExchangeImages`) : si le chargement échoue (carte que le site
 /// n'a pas encore publiée, par exemple), ou tant qu'aucune URL n'est
 /// disponible, retombe sur le
 /// numéro de la carte affiché en grand ([CardNumberPlaceholder])

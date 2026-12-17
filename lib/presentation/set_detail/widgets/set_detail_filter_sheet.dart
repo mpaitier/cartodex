@@ -98,7 +98,6 @@ class SetDetailFilterSheet extends StatelessWidget {
                         title: l10n.filterSectionBooster,
                         visible: hasPacks,
                         child: PackFilterBar(
-                          setId: set.id,
                           setName: set.name,
                           packs: set.packs,
                           selectedPack: state.selectedPack,

@@ -58,7 +58,7 @@ class CardSetGridItem extends StatelessWidget {
               padding: const EdgeInsets.all(SetProgressBorder.strokeWidth),
               child: Column(
                 children: [
-                  Expanded(child: CardSetLogo(url: set.logoUrl)),
+                  Expanded(child: CardSetLogo(setId: set.id)),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
                     child: Column(

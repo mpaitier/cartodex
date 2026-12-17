@@ -1,4 +1,3 @@
-import '../../core/images/pokemon_go_hub_images.dart';
 import '../../domain/entities/card_set.dart';
 
 /// DTO du set de carte, tel que reçu depuis `sets.json`
@@ -10,7 +9,6 @@ class CardSetModel extends CardSet {
     required super.name,
     required super.totalCardCount,
     required super.seriesId,
-    super.logoUrl,
     super.officialCardCount,
     super.packs,
   });
@@ -33,11 +31,6 @@ class CardSetModel extends CardSet {
   /// pour certains sets (ex: "Promo B") : `totalCardCount` retombe
   /// alors à 0 ici, corrigé ensuite avec le vrai nombre de cartes
   /// synchronisées (voir `CardRepositoryImpl.syncCardCatalog`).
-  ///
-  /// [logoUrl] vient de la table de logos de Pokémon GO Hub, indexée
-  /// par code de set (voir [PokemonGoHubImages.setLogoUrl]) : le
-  /// référentiel ne fournit pas de logo. Reste `null` pour un set que
-  /// la table ne connaît pas encore.
   factory CardSetModel.fromJson(
     Map<String, dynamic> json, {
     required String seriesId,
@@ -50,7 +43,6 @@ class CardSetModel extends CardSet {
       name: name,
       totalCardCount: (json['count'] as num?)?.toInt() ?? 0,
       seriesId: seriesId,
-      logoUrl: PokemonGoHubImages.setLogoUrl(id),
       packs: (json['packs'] as List<dynamic>?)?.cast<String>() ?? const [],
     );
   }

@@ -1,8 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/error/exceptions.dart';
-import '../../../core/images/dot_gg_card_images.dart';
-import '../../../core/images/pokemon_go_hub_images.dart';
+import '../../../core/images/pokemon_tcg_exchange_images.dart';
 import '../../../domain/entities/card_category.dart';
 import '../../../domain/entities/pack_variant_pull_rates.dart';
 import '../../../domain/entities/slot_pull_rates.dart';
@@ -211,7 +210,11 @@ class CardLocalDataSourceImpl implements CardLocalDataSource {
       name: set.name,
       totalCardCount: set.totalCardCount,
       seriesId: set.seriesId,
-      logoUrl: Value(set.logoUrl),
+      // Colonne conservée pour éviter une migration, mais plus
+      // utilisée : le logo dépend de la langue de l'app et se
+      // construit à l'affichage (voir `CardSetLogo`). On la vide pour
+      // ne pas garder d'anciennes URL.
+      logoUrl: const Value(null),
       officialCardCount: Value(set.officialCardCount),
       packs: Value(set.packs.join(',')),
     );
@@ -223,10 +226,6 @@ class CardLocalDataSourceImpl implements CardLocalDataSource {
       name: row.name,
       totalCardCount: row.totalCardCount,
       seriesId: row.seriesId,
-      // Recalculé plutôt que relu : la colonne garde l'URL de la
-      // source d'images en place lors de la dernière synchronisation,
-      // et ne changerait qu'à la suivante.
-      logoUrl: PokemonGoHubImages.setLogoUrl(row.id),
       officialCardCount: row.officialCardCount,
       packs: row.packs.isEmpty ? const [] : row.packs.split(','),
     );
@@ -315,10 +314,10 @@ class CardLocalDataSourceImpl implements CardLocalDataSource {
       category: CardCategory.fromName(row.category),
       setId: row.setId,
       setName: row.setName,
-      // Recalculé plutôt que relu, comme le logo des sets : une base
-      // remplie avec une ancienne source d'images n'attend pas la
-      // prochaine synchronisation pour changer d'URL.
-      imageUrl: DotGgCardImages.cardUrl(row.setId, row.localId),
+      // Recalculé plutôt que relu : une base remplie avec une ancienne
+      // source d'images n'attend pas la prochaine synchronisation pour
+      // changer d'URL.
+      imageUrl: PokemonTcgExchangeImages.cardUrl(row.setId, row.localId),
       rarity: row.rarity,
       hp: row.hp,
       types: row.types.isEmpty ? const [] : row.types.split(','),

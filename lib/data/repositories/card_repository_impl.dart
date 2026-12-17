@@ -70,7 +70,6 @@ class CardRepositoryImpl implements CardRepository {
             name: set.name,
             totalCardCount: cardsForSet.length,
             seriesId: set.seriesId,
-            logoUrl: set.logoUrl,
             officialCardCount: set.officialCardCount,
             packs: set.packs,
           ),

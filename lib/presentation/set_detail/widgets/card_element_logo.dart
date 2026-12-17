@@ -7,9 +7,9 @@ import '../../../core/utils/app_logger.dart';
 import '../../../domain/entities/card_kind.dart';
 
 /// Logo officiel d'un élément de Pokémon (Plante, Feu...), repris de
-/// Pokémon GO Hub comme les logos de set et les icônes de booster (voir
-/// [PokemonGoHubImages.elementIconUrl]), pour les puces du filtre par
-/// type.
+/// Pokémon GO Hub (voir [PokemonGoHubImages.elementIconUrl]), pour les
+/// puces du filtre par type. Seule image prise sur ce site :
+/// pokemon-tcg.exchange, la source des autres images, n'en publie pas.
 ///
 /// Les logos sont préchargés dès l'ouverture du détail d'un set
 /// ([precacheAll]) : quand le panneau de filtres s'ouvre, ils sont

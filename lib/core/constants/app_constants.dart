@@ -31,9 +31,9 @@ abstract class AppConstants {
   /// paramètres (voir `CardStylePreview`) : Milotic ex, B3b n° 86.
   /// URL écrite en dur plutôt que reconstruite depuis le référentiel :
   /// l'aperçu s'affiche même avant la première synchronisation. Même
-  /// source que les autres cartes (voir `DotGgCardImages`).
+  /// source que les autres cartes (voir `PokemonTcgExchangeImages`).
   static const String cardStylePreviewImageUrl =
-      'https://static.dotgg.gg/pokepocket/card/B3b-086.webp';
+      'https://cdn.pokemon-tcg.exchange/images/cards-by-set/B3b/86.webp';
 
   /// Numéro de la carte d'exemple, affiché par l'aperçu du style
   /// « Numéro ».

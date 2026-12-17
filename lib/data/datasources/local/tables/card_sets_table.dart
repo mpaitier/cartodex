@@ -17,6 +17,9 @@ class CardSets extends Table {
   /// `CardSet.seriesId`.
   TextColumn get seriesId => text()();
 
+  /// Plus utilisée, toujours vide : le logo dépend de la langue de
+  /// l'app et se construit à l'affichage à partir du code de set (voir
+  /// `CardSetLogo`). Gardée pour ne pas imposer de migration Drift.
   TextColumn get logoUrl => text().nullable()();
   IntColumn get officialCardCount => integer().nullable()();
 

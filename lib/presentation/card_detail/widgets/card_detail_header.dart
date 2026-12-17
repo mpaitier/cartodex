@@ -36,7 +36,7 @@ class CardDetailHeader extends StatelessWidget {
             height: _logoHeight,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(4),
-              child: CardSetLogo(url: set.logoUrl),
+              child: CardSetLogo(setId: set.id),
             ),
           ),
         ),

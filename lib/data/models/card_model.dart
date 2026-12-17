@@ -1,4 +1,4 @@
-import '../../core/images/dot_gg_card_images.dart';
+import '../../core/images/pokemon_tcg_exchange_images.dart';
 import '../../domain/entities/card_category.dart';
 import '../../domain/entities/pokemon_card.dart';
 
@@ -27,8 +27,8 @@ class CardModel extends PokemonCard {
     super.packs,
   });
 
-  /// [json] est une entrée de `cards.extra.json` (ou de `cards.json`
-  /// lors du repli sur npm) : seuls ses champs de base sont lus ici
+  /// [json] est une entrée de `cards.json` : seuls ses champs de base
+  /// sont lus ici
   /// (set, numéro, nom, rareté, boosters). Le nom du set n'y figure
   /// pas et est retrouvé après coup via [copyWith] (le repository
   /// connaît déjà les sets). Le type de carte, l'élément et les PV
@@ -68,10 +68,10 @@ class CardModel extends PokemonCard {
       // qui dispose déjà des noms de sets au moment du groupement par set.
       setName: '',
       // Le référentiel ne donne qu'un nom de fichier interne au jeu,
-      // pas une URL : l'illustration vient de ptcgpocket.gg, qui nomme
-      // ses fichiers d'après le code de set et le numéro (voir
-      // [DotGgCardImages]).
-      imageUrl: DotGgCardImages.cardUrl(setId, number),
+      // pas une URL : l'illustration vient de pokemon-tcg.exchange, qui
+      // nomme ses fichiers d'après le code de set et le numéro (voir
+      // [PokemonTcgExchangeImages]).
+      imageUrl: PokemonTcgExchangeImages.cardUrl(setId, number),
       rarity: json['rarity'] as String?,
       hp: hp,
       types: element == null || element.isEmpty ? const [] : [element],

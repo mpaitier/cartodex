@@ -8,13 +8,15 @@ import 'set_category.dart';
 /// Ne contient aucune information de possession : c'est un pur
 /// référentiel, à l'image de la séparation décrite dans le README
 /// entre catalogue distant et collection locale.
+///
+/// Pas de logo ici : son URL dépend de la langue de l'app, elle est
+/// construite à l'affichage à partir de [id] (voir `CardSetLogo`).
 class CardSet extends Equatable {
   const CardSet({
     required this.id,
     required this.name,
     required this.totalCardCount,
     required this.seriesId,
-    this.logoUrl,
     this.officialCardCount,
     this.packs = const [],
   });
@@ -49,12 +51,6 @@ class CardSet extends Equatable {
   /// dur : une nouvelle clé (ex: "C") apparaît d'elle-même après une
   /// synchronisation.
   final String seriesId;
-
-  /// Url complète du logo du set, prise sur Pokémon GO Hub d'après le
-  /// code du set — voir `CardSetModel.fromJson` et
-  /// `PokemonGoHubImages`. `null` pour un set que la table de logos ne
-  /// connaît pas encore.
-  final String? logoUrl;
 
   /// Nombre de cartes "officielles" du set (hors variantes), quand
   /// la source la fournit.
@@ -113,7 +109,6 @@ class CardSet extends Equatable {
         name,
         totalCardCount,
         seriesId,
-        logoUrl,
         officialCardCount,
         packs,
       ];

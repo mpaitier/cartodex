@@ -2,29 +2,29 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/images/app_image_cache_manager.dart';
+import '../../../core/images/pokemon_tcg_exchange_images.dart';
 import '../../../core/utils/app_logger.dart';
 
-/// Logo du set, avec repli sur une icône générique tant que [url]
-/// est `null` ou que le chargement échoue.
+/// Logo du set [setId], dans la langue de l'application, avec repli
+/// sur une icône générique si le chargement échoue.
 ///
-/// [url] est l'adresse complète du logo sur Pokémon GO Hub (voir
-/// `CardSetModel.fromJson` et `PokemonGoHubImages`). Les logs (voir
-/// [AppLogger]) restent en place : INFO à l'affichage, ERROR si le
-/// chargement échoue, pour repérer un fichier renommé sur le site.
+/// L'URL n'est pas stockée avec le set : elle est construite ici à
+/// partir du code de set et de la langue courante (voir
+/// [PokemonTcgExchangeImages.setLogoUrl]). Changer de langue dans les
+/// paramètres change donc le logo tout de suite, sans resynchroniser.
+///
+/// Les logs (voir [AppLogger]) restent en place : INFO à l'affichage,
+/// ERROR si le chargement échoue (set trop récent pour le site, par
+/// exemple).
 class CardSetLogo extends StatelessWidget {
-  const CardSetLogo({required this.url, super.key});
+  const CardSetLogo({required this.setId, super.key});
 
-  final String? url;
+  final String setId;
 
   @override
   Widget build(BuildContext context) {
-    final url = this.url;
-    if (url == null) {
-      return const ColoredBox(
-        color: Colors.black12,
-        child: Icon(Icons.style_outlined),
-      );
-    }
+    final languageCode = Localizations.localeOf(context).languageCode;
+    final url = PokemonTcgExchangeImages.setLogoUrl(setId, languageCode);
     AppLogger.log('INFO', 'Logo de set : $url');
     return ColoredBox(
       color: Colors.black12,

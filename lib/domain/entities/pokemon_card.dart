@@ -50,7 +50,7 @@ class PokemonCard extends Equatable {
   final String setName;
 
   /// URL de l'illustration, construite d'après [setId] et le numéro de
-  /// la carte (voir `DotGgCardImages`).
+  /// la carte (voir `PokemonTcgExchangeImages`).
   final String? imageUrl;
 
   /// Code de rareté brut renvoyé par la source (ex: "C", "RR",

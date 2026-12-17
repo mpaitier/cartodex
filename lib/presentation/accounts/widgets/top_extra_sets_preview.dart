@@ -85,7 +85,7 @@ class _SetLogoBox extends StatelessWidget {
           padding: const EdgeInsets.all(3),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(4),
-            child: CardSetLogo(url: setExtras.set.logoUrl),
+            child: CardSetLogo(setId: setExtras.set.id),
           ),
         ),
       ),
